@@ -1,0 +1,4187 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>GuildLife — Хроники Велморы</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg-dark: #1a0a05;
+  --bg-darker: #0d0502;
+  --bg-card: #2a130a;
+  --bg-card-light: #3a1d10;
+  --flame: #ff6b1a;
+  --flame-bright: #ffa040;
+  --flame-deep: #c43c0a;
+  --ember: #ff3a0a;
+  --gold: #ffc847;
+  --text: #ffe8c4;
+  --text-dim: #d4a878;
+  --red: #c8281c;
+  --shadow: rgba(255, 60, 10, 0.4);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg-darker);
+  background-image:
+    radial-gradient(ellipse at top, rgba(255, 107, 26, 0.15) 0%, transparent 60%),
+    radial-gradient(ellipse at bottom, rgba(196, 60, 10, 0.1) 0%, transparent 60%),
+    radial-gradient(circle at 30% 50%, rgba(255, 60, 10, 0.05) 0%, transparent 40%);
+  color: var(--text);
+  font-family: 'Crimson Text', serif;
+  min-height: 100vh;
+  padding: 20px;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.container { max-width: 1000px; margin: 0 auto; }
+
+h1 {
+  font-family: 'Cinzel', serif;
+  font-weight: 900;
+  text-align: center;
+  background: linear-gradient(180deg, var(--flame-bright) 0%, var(--flame) 50%, var(--ember) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: 0.2em;
+  font-size: 3em;
+  margin-bottom: 0.1em;
+  filter: drop-shadow(0 0 20px var(--shadow));
+}
+
+.subtitle {
+  text-align: center;
+  color: var(--flame-bright);
+  font-style: italic;
+  margin-bottom: 1.5em;
+  letter-spacing: 0.05em;
+}
+
+.top-bar {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.top-bar button { padding: 8px 16px; font-size: 0.85em; }
+
+.screen { display: none; animation: fadeIn 0.5s ease; }
+.screen.active { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.85; }
+}
+
+.start-card, .event-card, .ending-card, .modal-content {
+  background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-card-light) 100%);
+  border: 1px solid var(--flame-deep);
+  border-radius: 6px;
+  padding: 30px;
+  margin-bottom: 20px;
+  box-shadow:
+    0 0 30px rgba(255, 107, 26, 0.15),
+    0 4px 20px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 160, 64, 0.1);
+  position: relative;
+}
+
+.start-card::before {
+  content: "🔥"; position: absolute; top: -12px; left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.5em;
+  animation: flicker 2s infinite;
+}
+
+.event-card::before {
+  content: "🔥"; position: absolute; top: 10px; left: 15px;
+  font-size: 0.9em;
+}
+
+.event-card::after {
+  content: "🔥"; position: absolute; top: 10px; right: 15px;
+  font-size: 0.9em;
+}
+
+button {
+  background: linear-gradient(180deg, var(--flame-bright) 0%, var(--flame) 50%, var(--flame-deep) 100%);
+  color: #1a0a05;
+  border: 1px solid var(--flame-deep);
+  padding: 12px 24px;
+  font-family: 'Cinzel', serif;
+  font-size: 1em;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  box-shadow: 0 2px 8px rgba(255, 60, 10, 0.3);
+}
+
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px var(--shadow), 0 0 15px rgba(255, 160, 64, 0.4);
+  filter: brightness(1.1);
+}
+
+button:active { transform: translateY(0); }
+button:disabled { opacity: 0.4; cursor: not-allowed; transform: none; filter: grayscale(0.5); }
+
+button.secondary {
+  background: rgba(255, 107, 26, 0.15);
+  color: var(--flame-bright);
+  border: 1px solid var(--flame-deep);
+  box-shadow: none;
+}
+
+button.secondary:hover { background: rgba(255, 107, 26, 0.25); }
+
+button.danger {
+  background: linear-gradient(180deg, #ff3030 0%, #8a1010 100%);
+  color: var(--text);
+}
+
+.game-layout {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 20px;
+}
+
+@media (max-width: 800px) {
+  .game-layout { grid-template-columns: 1fr; }
+}
+
+.stats-panel {
+  background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-card-light) 100%);
+  border: 1px solid var(--flame-deep);
+  border-radius: 6px;
+  padding: 20px;
+  height: fit-content;
+  position: sticky;
+  top: 20px;
+  box-shadow: 0 0 20px rgba(255, 107, 26, 0.1);
+}
+
+.stats-panel h3 {
+  font-family: 'Cinzel', serif;
+  color: var(--flame-bright);
+  font-size: 0.9em;
+  letter-spacing: 0.15em;
+  margin-bottom: 15px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--flame-deep);
+  text-transform: uppercase;
+}
+
+.stat { margin-bottom: 12px; }
+.stat-label { display: flex; justify-content: space-between; font-size: 0.95em; margin-bottom: 4px; }
+.stat-label .value { color: var(--gold); font-weight: 600; }
+
+.stat-bar {
+  height: 6px;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 107, 26, 0.2);
+}
+
+.stat-fill { height: 100%; transition: width 0.5s ease; border-radius: 3px; }
+.stat-fill.health { background: linear-gradient(90deg, #c8281c, #ff6b1a); }
+.stat-fill.mind { background: linear-gradient(90deg, #3a6b8a, #5a9bbe); }
+.stat-fill.happiness { background: linear-gradient(90deg, #c4a83c, #ffc847); }
+.stat-fill.relations { background: linear-gradient(90deg, #8a3a6b, #be5a9b); }
+.stat-fill.magic { background: linear-gradient(90deg, #ff3a0a, #ffa040); box-shadow: 0 0 8px var(--shadow); }
+.stat-fill.control { background: linear-gradient(90deg, #3a8a6b, #5abe9b); }
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 0.95em;
+  border-bottom: 1px dashed rgba(255, 107, 26, 0.2);
+}
+.info-row:last-child { border-bottom: none; }
+.info-row .label { color: var(--text-dim); }
+.info-row .value { color: var(--flame-bright); font-weight: 600; }
+
+.age-display {
+  font-family: 'Cinzel', serif;
+  font-size: 1.5em;
+  color: var(--flame-bright);
+  text-align: center;
+  padding: 10px;
+  margin-bottom: 15px;
+  border: 1px solid var(--flame-deep);
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.3);
+  text-shadow: 0 0 10px var(--shadow);
+}
+
+.event-title {
+  font-family: 'Cinzel', serif;
+  color: var(--flame-bright);
+  font-size: 1.1em;
+  letter-spacing: 0.15em;
+  margin-bottom: 15px;
+  text-transform: uppercase;
+  text-shadow: 0 0 8px rgba(255, 107, 26, 0.3);
+}
+
+.event-text {
+  font-size: 1.1em;
+  font-style: italic;
+  margin-bottom: 25px;
+  padding: 15px;
+  background: rgba(0, 0, 0, 0.3);
+  border-left: 3px solid var(--flame);
+  border-radius: 0 4px 4px 0;
+}
+
+.choices, .actions-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.actions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 10px;
+}
+
+.choice-btn, .action-btn {
+  text-align: left;
+  background: rgba(255, 107, 26, 0.1);
+  color: var(--text);
+  border: 1px solid var(--flame-deep);
+  padding: 14px 18px;
+  font-family: 'Crimson Text', serif;
+  font-size: 1em;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: none;
+}
+
+.choice-btn:hover {
+  background: rgba(255, 107, 26, 0.25);
+  border-color: var(--flame-bright);
+  transform: translateX(5px);
+  box-shadow: 0 0 15px rgba(255, 107, 26, 0.3);
+}
+
+.action-btn {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px;
+}
+
+.action-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: rgba(255, 107, 26, 0.25);
+  border-color: var(--flame-bright);
+  box-shadow: 0 0 15px rgba(255, 107, 26, 0.3);
+}
+
+.action-btn .icon { font-size: 1.5em; margin-bottom: 5px; }
+.action-btn .label { font-size: 0.9em; font-weight: 600; color: var(--flame-bright); }
+.action-btn .desc { font-size: 0.75em; color: var(--text-dim); margin-top: 3px; }
+
+.toast-area {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 320px;
+}
+
+.toast {
+  background: var(--bg-card);
+  border: 1px solid var(--flame-deep);
+  border-left: 4px solid var(--flame);
+  padding: 12px 16px;
+  border-radius: 4px;
+  font-size: 0.9em;
+  animation: slideIn 0.3s ease, fadeOut 0.5s ease 3s forwards;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.7);
+}
+
+.toast.achievement { border-left-color: var(--gold); box-shadow: 0 0 20px rgba(255, 200, 71, 0.3); }
+.toast.danger { border-left-color: var(--red); }
+
+@keyframes slideIn {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes fadeOut { to { opacity: 0; transform: translateX(50%); } }
+
+.consequences-inline {
+  margin: 15px 0;
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 4px;
+  font-size: 0.9em;
+  border: 1px solid rgba(255, 107, 26, 0.2);
+}
+
+.consequence-item {
+  display: inline-block;
+  margin-right: 8px;
+  margin-bottom: 4px;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 0.85em;
+}
+
+.consequence-item.positive { background: rgba(106, 154, 74, 0.3); color: #b8e878; }
+.consequence-item.negative { background: rgba(200, 40, 28, 0.3); color: #ffa898; }
+
+.character-preview {
+  text-align: center;
+  margin-bottom: 25px;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 4px;
+  border: 1px solid rgba(255, 107, 26, 0.2);
+}
+
+.avatar-display {
+  font-size: 4em;
+  margin-bottom: 10px;
+  filter: drop-shadow(0 0 15px var(--shadow));
+}
+
+.char-name {
+  font-family: 'Cinzel', serif;
+  font-size: 1.8em;
+  color: var(--flame-bright);
+  margin-bottom: 10px;
+  text-shadow: 0 0 10px var(--shadow);
+}
+
+.char-detail { color: var(--text-dim); margin: 5px 0; }
+.char-detail strong { color: var(--text); }
+
+.appearance-section {
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid var(--flame-deep);
+}
+
+.appearance-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.appearance-label {
+  color: var(--flame-bright);
+  font-family: 'Cinzel';
+  font-size: 0.85em;
+  letter-spacing: 0.1em;
+  min-width: 100px;
+}
+
+.appearance-options {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.opt-btn {
+  padding: 6px 12px;
+  font-size: 0.85em;
+  letter-spacing: 0;
+  text-transform: none;
+  background: rgba(255, 107, 26, 0.1);
+  color: var(--text);
+  border: 1px solid var(--flame-deep);
+  box-shadow: none;
+  font-family: 'Crimson Text';
+  font-weight: 400;
+}
+
+.opt-btn.active {
+  background: linear-gradient(180deg, var(--flame-bright), var(--flame));
+  color: var(--bg-darker);
+  font-weight: 700;
+}
+
+.button-row {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+.ending-card { text-align: center; }
+
+.ending-title {
+  font-family: 'Cinzel', serif;
+  font-weight: 900;
+  font-size: 2.2em;
+  background: linear-gradient(180deg, var(--flame-bright), var(--flame), var(--ember));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 10px;
+}
+
+.ending-badge {
+  display: inline-block;
+  padding: 8px 20px;
+  margin: 15px 5px;
+  background: rgba(255, 107, 26, 0.15);
+  border: 1px solid var(--flame);
+  border-radius: 20px;
+  font-family: 'Cinzel';
+  color: var(--flame-bright);
+  letter-spacing: 0.1em;
+  font-size: 0.9em;
+}
+
+.life-summary { text-align: left; margin: 25px 0; }
+
+.life-summary h4 {
+  font-family: 'Cinzel', serif;
+  color: var(--flame-bright);
+  margin: 15px 0 8px 0;
+  font-size: 1em;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.final-score {
+  font-size: 3em;
+  font-family: 'Cinzel', serif;
+  font-weight: 900;
+  background: linear-gradient(180deg, var(--gold), var(--flame));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin: 20px 0;
+  filter: drop-shadow(0 0 15px var(--shadow));
+}
+
+.log {
+  max-height: 300px;
+  overflow-y: auto;
+  font-size: 0.9em;
+  color: var(--text-dim);
+  text-align: left;
+  padding: 10px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 4px;
+  margin-top: 15px;
+  border: 1px solid rgba(255, 107, 26, 0.2);
+}
+
+.log-entry { padding: 4px 0; border-bottom: 1px dashed rgba(255, 107, 26, 0.15); }
+.log-entry:last-child { border-bottom: none; }
+
+.family-member, .npc-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  font-size: 0.9em;
+  border-bottom: 1px dashed rgba(255, 107, 26, 0.15);
+}
+
+.family-member .relation, .npc-row .relation { color: var(--flame-bright); }
+.family-member .name, .npc-row .name { color: var(--text-dim); }
+.npc-row .bond { color: var(--gold); font-weight: 600; }
+
+.achievements-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.achievement-badge {
+  background: linear-gradient(135deg, rgba(255, 107, 26, 0.25), rgba(196, 60, 10, 0.1));
+  border: 1px solid var(--flame);
+  padding: 8px;
+  border-radius: 4px;
+  text-align: center;
+  font-size: 0.8em;
+  box-shadow: 0 0 10px rgba(255, 107, 26, 0.15);
+}
+
+.achievement-badge .ach-icon { font-size: 1.5em; display: block; margin-bottom: 3px; }
+.achievement-badge .ach-name { color: var(--flame-bright); font-weight: 600; display: block; }
+
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.85);
+  z-index: 200;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.modal-overlay.active { display: flex; }
+
+.modal-content {
+  max-width: 600px;
+  width: 100%;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.modal-close {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  background: none;
+  color: var(--flame-bright);
+  border: none;
+  padding: 0;
+  font-size: 1.5em;
+  cursor: pointer;
+  letter-spacing: 0;
+  box-shadow: none;
+}
+
+.action-hint {
+  font-size: 0.85em;
+  color: var(--text-dim);
+  text-align: center;
+  margin-bottom: 10px;
+  font-style: italic;
+}
+
+.stats-block {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--flame-deep);
+  border-radius: 4px;
+  padding: 15px;
+  margin-bottom: 15px;
+}
+
+.stats-block h4 {
+  color: var(--flame-bright);
+  font-family: 'Cinzel';
+  margin-bottom: 10px;
+  letter-spacing: 0.1em;
+  font-size: 0.9em;
+}
+
+.spell-item {
+  padding: 8px 12px;
+  background: rgba(255, 107, 26, 0.1);
+  border: 1px solid var(--flame-deep);
+  border-radius: 4px;
+  margin: 5px 0;
+  font-size: 0.9em;
+}
+
+.spell-name { color: var(--flame-bright); font-weight: 600; }
+.spell-desc { color: var(--text-dim); font-size: 0.85em; font-style: italic; }
+
+.quest-card {
+  padding: 10px;
+  background: rgba(255, 107, 26, 0.08);
+  border: 1px solid var(--flame-deep);
+  border-radius: 4px;
+  margin-bottom: 8px;
+}
+.quest-card button { margin-top: 0; }
+
+#screen-game.active {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 200px);
+  min-height: 550px;
+  max-width: 600px;
+  margin: 0 auto;
+  background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-card-light) 100%);
+  border: 1px solid var(--flame-deep);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 0 40px rgba(255, 107, 26, 0.2);
+}
+
+.bitlife-top {
+  padding: 15px;
+  background: rgba(0, 0, 0, 0.4);
+  border-bottom: 1px solid var(--flame-deep);
+  flex-shrink: 0;
+}
+
+.bitlife-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.bitlife-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Cinzel', serif;
+  color: var(--flame-bright);
+  font-size: 1em;
+}
+
+#bitlife-avatar { font-size: 1.4em; }
+
+.bitlife-age {
+  background: rgba(255, 107, 26, 0.2);
+  color: var(--gold);
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 0.85em;
+  border: 1px solid var(--flame-deep);
+}
+
+.bitlife-season {
+  background: rgba(90, 155, 190, 0.2);
+  color: var(--text);
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 0.8em;
+  border: 1px solid rgba(90, 155, 190, 0.4);
+}
+
+.bitlife-disease {
+  background: rgba(200, 40, 28, 0.3);
+  color: #ffa898;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 0.8em;
+  border: 1px solid var(--red);
+  margin-left: 4px;
+}
+
+.bitlife-money {
+  color: var(--gold);
+  font-family: 'Cinzel';
+  font-weight: 700;
+  font-size: 1em;
+  letter-spacing: 0.05em;
+}
+
+.bitlife-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.bitlife-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.bitlife-stat-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75em;
+  color: var(--text-dim);
+}
+.bitlife-stat-label .val { color: var(--gold); font-weight: 600; }
+
+.bitlife-stat-bar {
+  height: 4px;
+  background: rgba(0,0,0,0.5);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.bitlife-feed {
+  flex: 1;
+  overflow-y: auto;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: rgba(0,0,0,0.2);
+  scroll-behavior: smooth;
+}
+
+.feed-welcome {
+  margin: auto 0;
+  padding: 20px;
+  opacity: 0.7;
+}
+
+.feed-msg {
+  background: var(--bg-card-light);
+  border: 1px solid var(--flame-deep);
+  border-left: 3px solid var(--flame);
+  padding: 10px 14px;
+  border-radius: 4px;
+  font-size: 0.95em;
+  animation: slideUp 0.3s ease;
+}
+
+.feed-msg.year-marker {
+  text-align: center;
+  background: transparent;
+  border: none;
+  color: var(--flame-bright);
+  font-family: 'Cinzel';
+  letter-spacing: 0.15em;
+  font-size: 0.85em;
+  padding: 5px;
+}
+
+.feed-msg.year-marker::before { content: "━━ "; opacity: 0.5; }
+.feed-msg.year-marker::after { content: " ━━"; opacity: 0.5; }
+
+.feed-msg.good { border-left-color: #6a9a4a; }
+.feed-msg.bad { border-left-color: var(--red); }
+.feed-msg.gold { border-left-color: var(--gold); }
+.feed-msg.event {
+  border-left-color: var(--flame-bright);
+  background: linear-gradient(135deg, var(--bg-card), var(--bg-card-light));
+  padding: 15px;
+}
+
+.feed-msg .event-head {
+  font-family: 'Cinzel';
+  color: var(--flame-bright);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-size: 0.9em;
+  margin-bottom: 8px;
+}
+
+.feed-msg .event-body {
+  font-style: italic;
+  margin-bottom: 12px;
+  color: var(--text);
+}
+
+.feed-msg .event-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.feed-msg .event-choices button {
+  text-align: left;
+  background: rgba(255, 107, 26, 0.1);
+  color: var(--text);
+  border: 1px solid var(--flame-deep);
+  padding: 10px 14px;
+  font-family: 'Crimson Text', serif;
+  font-size: 0.95em;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  cursor: pointer;
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+.feed-msg .event-choices button:hover:not(:disabled) {
+  background: rgba(255, 107, 26, 0.25);
+  border-color: var(--flame-bright);
+  transform: none;
+}
+
+.feed-msg .consequences {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(255,107,26,0.2);
+  font-size: 0.85em;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.bitlife-bottom {
+  display: flex;
+  align-items: stretch;
+  background: rgba(0,0,0,0.6);
+  border-top: 1px solid var(--flame-deep);
+  padding: 8px;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.bitlife-tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 4px;
+  background: rgba(255, 107, 26, 0.1);
+  color: var(--text);
+  border: 1px solid var(--flame-deep);
+  border-radius: 6px;
+  cursor: pointer;
+  letter-spacing: 0;
+  text-transform: none;
+  font-family: 'Crimson Text', serif;
+  font-weight: 600;
+  font-size: 0.75em;
+  box-shadow: none;
+  min-height: 60px;
+}
+
+.bitlife-tab:hover {
+  background: rgba(255, 107, 26, 0.25);
+  border-color: var(--flame-bright);
+  transform: none;
+}
+
+.bitlife-tab .tab-icon { font-size: 1.5em; margin-bottom: 2px; }
+.bitlife-tab .tab-label { color: var(--flame-bright); }
+
+.bitlife-age-btn {
+  flex: 1.3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  background: linear-gradient(180deg, var(--flame-bright), var(--flame), var(--ember));
+  color: var(--bg-darker);
+  border: 2px solid var(--gold);
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-size: 0.7em;
+  box-shadow: 0 0 20px var(--shadow), inset 0 1px 0 rgba(255,255,255,0.2);
+  min-height: 60px;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.bitlife-age-btn:hover {
+  filter: brightness(1.15);
+  box-shadow: 0 0 30px rgba(255, 160, 64, 0.6);
+}
+
+.bitlife-age-btn .age-icon { font-size: 1.6em; margin-bottom: 2px; }
+.bitlife-age-btn .age-label { line-height: 1; }
+
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 20px var(--shadow), inset 0 1px 0 rgba(255,255,255,0.2); }
+  50% { box-shadow: 0 0 30px rgba(255, 160, 64, 0.5), inset 0 1px 0 rgba(255,255,255,0.2); }
+}
+
+.npc-card {
+  background: rgba(255, 107, 26, 0.08);
+  border: 1px solid var(--flame-deep);
+  border-radius: 6px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+.npc-card .npc-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.npc-card .npc-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.npc-card .npc-actions button {
+  padding: 6px 8px;
+  font-size: 0.8em;
+  letter-spacing: 0;
+  text-transform: none;
+  font-family: 'Crimson Text', serif;
+}
+
+.arena-tier {
+  background: linear-gradient(135deg, rgba(255, 107, 26, 0.15), rgba(196, 60, 10, 0.05));
+  border: 1px solid var(--flame-deep);
+  border-radius: 6px;
+  padding: 14px;
+  margin-bottom: 10px;
+}
+
+.arena-tier.locked { opacity: 0.5; }
+.arena-tier .tier-name {
+  font-family: 'Cinzel';
+  color: var(--flame-bright);
+  letter-spacing: 0.1em;
+}
+
+@media (max-width: 600px) {
+  #screen-game.active { height: calc(100vh - 100px); }
+  .bitlife-tab { font-size: 0.7em; }
+  .bitlife-tab .tab-icon { font-size: 1.3em; }
+}
+</style>
+</head>
+<body>
+
+<div class="toast-area" id="toast-area"></div>
+
+<div class="container">
+  <h1>GuildLife</h1>
+  <p class="subtitle">⚔ Хроники Велморы · Жизнь в мире гильдий ⚔</p>
+
+  <div class="top-bar" id="top-bar" style="display:none;">
+    <button class="secondary" onclick="showQuestBoard()">📋 Доска заданий</button>
+    <button class="secondary" onclick="showRankInfo()">🏅 Ранг</button>
+    <button class="secondary" onclick="showAchievements()">🏆 Достижения</button>
+    <button class="secondary" onclick="showFamily()">👪 Семья</button>
+    <button class="secondary" onclick="showNPCs()">👥 Связи</button>
+    <button class="secondary" onclick="showSpells()">✨ Магия</button>
+    <button class="secondary" onclick="showLog()">📜 Хроника</button>
+    <button class="secondary" onclick="saveGame()">💾 Сохранить</button>
+    <button class="danger" onclick="confirmRestart()">⟲ Заново</button>
+  </div>
+
+  <div class="screen active" id="screen-start">
+    <div class="start-card">
+      <h2 style="font-family:'Cinzel';color:var(--flame-bright);text-align:center;margin-bottom:20px;letter-spacing:0.15em;">
+        ✦ НАЧАЛО ПУТИ ✦
+      </h2>
+      <p style="text-align: center; margin-bottom: 25px; color: var(--text-dim); font-style: italic;">
+        Велмора — королевство магов и гильдий. Кем ты родишься?
+      </p>
+
+      <div class="character-preview" id="character-preview"></div>
+      <div class="appearance-section" id="appearance-section"></div>
+
+      <div class="button-row">
+        <button class="secondary" onclick="rerollCharacter()">⟲ Перетасовать</button>
+        <button onclick="startGame()">🔥 Начать жизнь</button>
+      </div>
+      <div class="button-row" id="load-row" style="display:none;">
+        <button class="secondary" onclick="loadGame()">📂 Загрузить сохранение</button>
+      </div>
+      <div class="button-row" id="stats-row" style="display:none;">
+        <button class="secondary" onclick="showLifetimeStats()">📊 Статистика жизней</button>
+      </div>
+      <div class="button-row">
+        <button class="secondary" onclick="showWorldInfo()">📖 О мире Велморы</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-game">
+    <div class="bitlife-top">
+      <div class="bitlife-header">
+        <div class="bitlife-name">
+          <span id="bitlife-avatar">🧙</span>
+          <span id="bitlife-charname">Имя</span>
+          <span class="bitlife-age" id="bitlife-age">5</span>
+          <span class="bitlife-season" id="bitlife-season">🌸 Весна</span>
+          <span class="bitlife-disease" id="bitlife-disease" style="display:none;"></span>
+        </div>
+        <div class="bitlife-money" id="bitlife-money">0 К</div>
+      </div>
+      <div class="bitlife-stats" id="bitlife-stats"></div>
+    </div>
+
+    <div class="bitlife-feed" id="bitlife-feed">
+      <div class="feed-welcome">
+        <div style="font-size:3em;text-align:center;margin-bottom:10px;">🔥</div>
+        <div style="text-align:center;color:var(--flame-bright);font-family:'Cinzel';letter-spacing:0.15em;">Жизнь начинается</div>
+        <div style="text-align:center;color:var(--text-dim);font-style:italic;margin-top:8px;">Жми «Прожить год» когда готов. Действия — через вкладки внизу.</div>
+      </div>
+    </div>
+
+    <div class="bitlife-bottom">
+      <button class="bitlife-tab" onclick="openTab('activities')">
+        <span class="tab-icon">🎯</span><span class="tab-label">Действия</span>
+      </button>
+      <button class="bitlife-tab" onclick="openTab('guild')">
+        <span class="tab-icon">⚔️</span><span class="tab-label">Гильдия</span>
+      </button>
+      <button class="bitlife-age-btn" onclick="ageUp()">
+        <span class="age-icon">🎂</span><span class="age-label">Прожить<br>год</span>
+      </button>
+      <button class="bitlife-tab" onclick="openTab('relationships')">
+        <span class="tab-icon">👥</span><span class="tab-label">Связи</span>
+      </button>
+      <button class="bitlife-tab" onclick="openTab('menu')">
+        <span class="tab-icon">⚙️</span><span class="tab-label">Меню</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-end">
+    <div class="ending-card">
+      <div class="ending-title" id="ending-title">Конец пути</div>
+      <div id="ending-badges"></div>
+      <p id="ending-text" style="font-style: italic; color: var(--text-dim); margin-top: 15px;"></p>
+      <div class="final-score" id="final-score">0</div>
+      <p style="color: var(--text-dim); margin-bottom: 20px;">Очков жизни</p>
+      <div class="life-summary" id="life-summary"></div>
+      <button onclick="newLife()">🔥 Прожить ещё одну жизнь</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal" onclick="if(event.target===this) closeModal()">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+/* ==========================================================
+   МИР ВЕЛМОРЫ
+   ========================================================== */
+
+const CITIES = ['Хартфорд', 'Кристалис', 'Сангара', 'Алый Лес', 'Онирис', 'Деревня Тихих Камней', 'Айвенгард'];
+const FAMILIES = ['Магическая династия', 'Купеческая семья', 'Простые горожане', 'Фермеры', 'Сироты (приют)', 'Аристократы'];
+const MAGIC_TYPES = ['Огонь', 'Лёд', 'Молния', 'Вода', 'Ветер', 'Земля', 'Руны', 'Призыв оружия', 'Превращение', 'Карты', 'Зов Духов'];
+const NAMES_M = ['Лиам', 'Каэль', 'Орион', 'Зефир', 'Рэйнар', 'Сильван', 'Эйдан', 'Касиан', 'Дамиан', 'Тиберий'];
+const NAMES_F = ['Лира', 'Серафима', 'Иви', 'Аэлита', 'Лунара', 'Сильвия', 'Мирабель', 'Тея', 'Кассандра', 'Изольда'];
+
+const LIGHT_GUILDS = ['Пылающая Звезда', 'Серебряная Чешуя', 'Лазурное Перо', 'Дочери Морей', 'Львиный Клык', 'Четыре Стража'];
+const DARK_GUILDS = ['Бездна', 'Чёрное Сердце', 'Седьмая Печать', 'Тихий Клинок'];
+
+const SEASONS = [
+  { id: 0, name: 'Весна', icon: '🌸', desc: 'Время цветения и любви', bonusStat: 'happiness', bonus: 2 },
+  { id: 1, name: 'Лето', icon: '☀️', desc: 'Жаркие путешествия', bonusStat: 'health', bonus: 2 },
+  { id: 2, name: 'Осень', icon: '🍂', desc: 'Время урожая и размышлений', bonusStat: 'mind', bonus: 2 },
+  { id: 3, name: 'Зима', icon: '❄️', desc: 'Холода и испытания', bonusStat: 'control', bonus: 2 }
+];
+
+const DISEASES = [
+  { id: 'cold', name: 'Простуда', icon: '🤧', severity: 1, yearlyDamage: 3, cureCost: 2000, cureChance: 0.9, naturalCureChance: 0.5,
+    desc: 'Лёгкая простуда. Пройдёт сама или зельем.' },
+  { id: 'flu', name: 'Магическая лихорадка', icon: '🥵', severity: 2, yearlyDamage: 8, cureCost: 8000, cureChance: 0.8, naturalCureChance: 0.25,
+    desc: 'Тяжёлая болезнь магов. Нужен дорогой целитель.' },
+  { id: 'plague', name: 'Чума Сангары', icon: '☠️', severity: 3, yearlyDamage: 15, cureCost: 30000, cureChance: 0.55, naturalCureChance: 0.05,
+    desc: 'Эпидемия из южных портов. Опасна без срочного лечения.' },
+  { id: 'mana_blight', name: 'Маноблайт', icon: '🌀', severity: 3, yearlyDamage: 6, cureCost: 25000, cureChance: 0.5, naturalCureChance: 0.1,
+    desc: 'Магия пожирает изнутри. Также снижает контроль каждый год.',
+    extraEffect: g => { g.control = clamp(g.control - 3, 0, 100); } },
+  { id: 'dragon_breath', name: 'Драконий Огонь', icon: '🐲', severity: 3, yearlyDamage: 12, cureCost: 50000, cureChance: 0.4, naturalCureChance: 0.02,
+    desc: 'Редкая болезнь от драконов. Изнутри жжёт.' }
+];
+
+const EPIDEMICS = [
+  { diseaseId: 'plague', city: 'Сангара', message: 'В Сангаре вспышка Чумы! Заражаются массово.' },
+  { diseaseId: 'flu', city: null, message: 'По всей Велморе расходится Магическая лихорадка.' }
+];
+
+const CANON_CHARS = {
+  rayden: { name: 'Райден Шторм', guild: 'Пылающая Звезда', traits: 'Огненный Драконоборец, вспыльчивый, вечно голодный', gender: 'М' },
+  selena: { name: 'Селена Вермиллион', guild: 'Пылающая Звезда', traits: 'Маг S-класса, Призыв оружия, дисциплина и сила', gender: 'Ж' },
+  caleb: { name: 'Калеб Айскрафт', guild: 'Пылающая Звезда', traits: 'Создание Льда, спокойный, любитель снимать рубашку', gender: 'М' },
+  adelina: { name: 'Аделина Звёздное Сияние', guild: 'Пылающая Звезда', traits: 'Призыватель Духов, добрая и романтичная', gender: 'Ж' },
+  thor: { name: 'Тор Громовержец', guild: 'Пылающая Звезда', traits: 'Молниевый Драконоборец, наследник Старейшины', gender: 'М' },
+  silvian: { name: 'Сильвиан Полуночник', guild: 'Crime Sorcière', traits: 'Небесная магия, бывший узник, ищет искупления', gender: 'М' },
+  magnus: { name: 'Старейшина Магнус', guild: 'Пылающая Звезда', traits: 'Мастер гильдии, легенда Велморы', gender: 'М' },
+  morgan: { name: 'Морган Чернокнижник', guild: '—', traits: 'Древний чёрный император, бессмертный', gender: 'М' },
+  airin: { name: 'Айрин Алый Лотос', guild: '—', traits: 'Загадочная женщина-маг с пугающей силой', gender: 'Ж' },
+  victor: { name: 'Виктор Стальной Кулак', guild: 'Львиный Клык', traits: 'Магия Превращения, мастер боевых искусств', gender: 'М' },
+  mira: { name: 'Мира Сиреневая Заря', guild: 'Пылающая Звезда', traits: 'Превращение в демонов, бывшая S-класс', gender: 'Ж' },
+  vincent: { name: 'Винсент Тёмный', guild: 'Бездна', traits: 'Лидер тёмной гильдии Бездна, ученик Моргана', gender: 'М' }
+};
+
+const ROMANCEABLE_CANON = ['rayden', 'selena', 'caleb', 'adelina', 'thor', 'silvian', 'mira', 'victor'];
+
+const HAIR_COLORS = ['Розовые', 'Алые', 'Белые', 'Чёрные', 'Голубые', 'Светлые', 'Тёмные'];
+const EYE_COLORS = ['Карие', 'Зелёные', 'Голубые', 'Янтарные', 'Чёрные'];
+const AVATARS = ['🧙', '🧙‍♀️', '🧝', '🧝‍♀️', '🦸', '🦸‍♀️', '🥷', '👤', '🧑‍🎤', '👨‍🎨'];
+
+const SPELLS = {
+  fire: [
+    { id: 'fireball', name: 'Огненный шар', type: 'Огонь', desc: 'Базовый снаряд', minPower: 20 },
+    { id: 'flame_wing', name: 'Крылья пламени', type: 'Огонь', desc: 'Атака полётом', minPower: 50 },
+    { id: 'crimson_blast', name: 'Алый Взрыв', type: 'Огонь', desc: 'Мощная техника', minPower: 75 }
+  ],
+  ice: [
+    { id: 'ice_lance', name: 'Ледяное копьё', type: 'Лёд', desc: 'Создание оружия', minPower: 20 },
+    { id: 'ice_shield', name: 'Ледяной щит', type: 'Лёд', desc: 'Создание защиты', minPower: 35 },
+    { id: 'frozen_blade', name: 'Замороженный Клинок', type: 'Лёд', desc: 'Мощный меч изо льда', minPower: 70 }
+  ],
+  lightning: [
+    { id: 'lightning_bolt', name: 'Молниевый удар', type: 'Молния', desc: 'Быстрая атака', minPower: 20 },
+    { id: 'thunder_dome', name: 'Купол Грома', type: 'Молния', desc: 'Шары молний', minPower: 75 }
+  ],
+  water: [
+    { id: 'water_slicer', name: 'Водяной разрез', type: 'Вода', desc: 'Атака потоком', minPower: 20 },
+    { id: 'water_nebula', name: 'Водяная Туманность', type: 'Вода', desc: 'Двойная волна', minPower: 60 }
+  ],
+  wind: [
+    { id: 'wind_blade', name: 'Лезвие ветра', type: 'Ветер', desc: 'Режущий поток', minPower: 20 },
+    { id: 'storm_armor', name: 'Доспех Бури', type: 'Ветер', desc: 'Защита воздухом', minPower: 70 }
+  ],
+  earth: [
+    { id: 'rock_throw', name: 'Бросок камня', type: 'Земля', desc: 'Метание породы', minPower: 20 },
+    { id: 'earth_quake', name: 'Землетрясение', type: 'Земля', desc: 'Сотрясение земли', minPower: 65 }
+  ],
+  runes: [
+    { id: 'rune_fire', name: 'Руна: Огонь', type: 'Руны', desc: 'Слово-снаряд', minPower: 25 }
+  ],
+  requip: [
+    { id: 'requip_blades', name: 'Призыв: Клинки', type: 'Призыв оружия', desc: '200 мечей', minPower: 60 }
+  ],
+  transform: [
+    { id: 'beast_form', name: 'Форма Зверя', type: 'Превращение', desc: 'Тело монстра', minPower: 40 }
+  ],
+  cards: [
+    { id: 'card_burst', name: 'Взрывная карта', type: 'Карты', desc: 'Бомбы-карты', minPower: 30 }
+  ],
+  spirits: [
+    { id: 'lion_gate', name: 'Врата Льва', type: 'Зов Духов', desc: 'Призыв духа Льва', minPower: 50 }
+  ],
+  dragon: [
+    { id: 'dragon_roar', name: 'Рык Дракона', type: 'Драконоборец', desc: 'Дыхание стихии', minPower: 30 },
+    { id: 'dragon_force', name: 'Сила Дракона', type: 'Драконоборец', desc: 'Высшая форма', minPower: 80 }
+  ]
+};
+
+const ACHIEVEMENTS = {
+  longevity: { name: 'Долгожитель', icon: '⏳', desc: 'Дожить до 90 лет' },
+  rich: { name: 'Богач', icon: '💰', desc: 'Накопить 500,000 К' },
+  s_class: { name: 'Маг S-класса', icon: '⭐', desc: 'Стать магом S-класса' },
+  family_man: { name: 'Семьянин', icon: '👨‍👩‍👧', desc: '2+ ребёнка и брак' },
+  guild_master: { name: 'Мастер гильдии', icon: '👑', desc: 'Стать мастером гильдии' },
+  scholar: { name: 'Учёный', icon: '📚', desc: 'Ум 90+' },
+  legend: { name: 'Легенда', icon: '🌟', desc: 'Репутация 500+' },
+  dark_lord: { name: 'Тёмный лорд', icon: '💀', desc: 'Тёмная гильдия' },
+  pure_heart: { name: 'Чистое сердце', icon: '✨', desc: 'Без преступлений, Счастье 80+' },
+  dragon_slayer: { name: 'Драконоборец', icon: '🐉', desc: 'Магия Драконоборца' },
+  hermit: { name: 'Отшельник', icon: '🏔️', desc: '30+ лет без отношений' },
+  parent: { name: 'Родитель', icon: '👶', desc: 'Завести первого ребёнка' },
+  archmage: { name: 'Архимаг', icon: '🔮', desc: 'Магия 100' },
+  spellmaster: { name: 'Мастер заклинаний', icon: '📜', desc: 'Выучить 5+ заклинаний' },
+  dual_magic: { name: 'Двойная магия', icon: '⚡', desc: 'Овладеть 2-м типом магии' },
+  traveler: { name: 'Путешественник', icon: '🗺️', desc: 'Побывать во всех городах Велморы' },
+  rayden_friend: { name: 'Друг Райдена', icon: '🔥', desc: 'Подружиться с Райденом Штормом' },
+  selena_friend: { name: 'Друг Селены', icon: '⚔️', desc: 'Подружиться с Селеной Вермиллион' },
+  saved_world: { name: 'Спаситель мира', icon: '🌍', desc: 'Победить Моргана Чернокнижника' },
+  tournament_champion: { name: 'Чемпион', icon: '🏆', desc: 'Выиграть Турнир Велморы' },
+  arena_champion: { name: 'Чемпион Арены', icon: '🏟️', desc: 'Пройти 5+ ярусов Арены' },
+  canon_lover: { name: 'Любовь Легенды', icon: '💞', desc: 'Жениться/выйти за канон-персонажа' },
+  plague_survivor: { name: 'Выживший', icon: '🩹', desc: 'Излечиться от тяжёлой болезни' },
+  four_seasons: { name: 'Четыре сезона', icon: '🌍', desc: 'Прожить минимум 4 года' }
+};
+
+const SAVE_KEY = 'guildlife_save';
+const STATS_KEY = 'guildlife_lifetime_stats';
+
+/* ==========================================================
+   РАНГОВАЯ СИСТЕМА
+   ========================================================== */
+
+const GUILD_RANKS = [
+  { id: 'novice', name: 'Новичок', short: '—', reqRep: 0, reqMagic: 0, reqControl: 0, icon: '🌱' },
+  { id: 'D', name: 'Маг D-ранга', short: 'D', reqRep: 20, reqMagic: 30, reqControl: 10, icon: '🥉' },
+  { id: 'C', name: 'Маг C-ранга', short: 'C', reqRep: 55, reqMagic: 45, reqControl: 25, icon: '🥈' },
+  { id: 'B', name: 'Маг B-ранга', short: 'B', reqRep: 100, reqMagic: 60, reqControl: 40, icon: '🥇' },
+  { id: 'A', name: 'Маг A-ранга', short: 'A', reqRep: 180, reqMagic: 70, reqControl: 55, icon: '🏆' },
+  { id: 'S_candidate', name: 'Кандидат S-класса', short: 'S?', reqRep: 280, reqMagic: 80, reqControl: 65, icon: '✨' }
+];
+
+function getCurrentRankIndex() {
+  if (game.sClass) return 6;
+  let idx = 0;
+  for (let i = GUILD_RANKS.length - 1; i >= 0; i--) {
+    const r = GUILD_RANKS[i];
+    if ((game.reputation||0) >= r.reqRep && game.magic >= r.reqMagic && game.control >= r.reqControl) {
+      idx = i;
+      break;
+    }
+  }
+  return idx;
+}
+
+function getCurrentRank() {
+  if (game.sClass) return { id: 'S', name: 'Маг S-класса', short: 'S', icon: '⭐' };
+  return GUILD_RANKS[getCurrentRankIndex()];
+}
+
+function canTakeRankQuest(questRank) {
+  if (questRank === 'S' && !game.sClass) return false;
+  const rankOrder = ['novice', 'D', 'C', 'B', 'A', 'S_candidate', 'S'];
+  const myRankId = game.sClass ? 'S' : GUILD_RANKS[getCurrentRankIndex()].id;
+  const myIdx = rankOrder.indexOf(myRankId);
+  const questIdx = rankOrder.indexOf(questRank === 'S' ? 'S' : questRank);
+  return myIdx >= questIdx;
+}
+
+/* ==========================================================
+   ДОСКА ЗАДАНИЙ (+15 новых)
+   ========================================================== */
+
+const QUEST_BOARD = [
+  // D-ранг (3 ориг + 3 новых)
+  { id: 'find_cat', rank: 'D', icon: '🐱', name: 'Найти потерявшегося кота',
+    desc: 'Старушка в Хартфорде потеряла любимого кота.',
+    reward: 1500, repGain: 3, combat: false, success: 0.9, failHealth: 5 },
+  { id: 'deliver_letter', rank: 'D', icon: '✉️', name: 'Доставить письмо',
+    desc: 'Срочное письмо нужно отнести в соседний город.',
+    reward: 2000, repGain: 4, combat: false, success: 0.85, failHealth: 10 },
+  { id: 'herb_gather', rank: 'D', icon: '🌿', name: 'Сбор лечебных трав',
+    desc: 'Аптекарю нужны редкие травы в Алом Лесу.',
+    reward: 2500, repGain: 5, combat: false, success: 0.8, failHealth: 12 },
+  { id: 'fix_fence', rank: 'D', icon: '🪵', name: 'Починить магический забор',
+    desc: 'У фермера в Деревне Тихих Камней барахлит магия забора.',
+    reward: 1800, repGain: 3, combat: false, success: 0.92, failHealth: 4 },
+  { id: 'rat_extermination', rank: 'D', icon: '🐀', name: 'Истребить магических крыс',
+    desc: 'В подвалах кристалисского магазина расплодились крысы.',
+    reward: 2200, repGain: 4, combat: true,
+    enemy: { name: 'Стая магических крыс', hp: 30, attack: 5, magic: 3 },
+    success: 0.85, failHealth: 8 },
+  { id: 'tutor_kid', rank: 'D', icon: '📚', name: 'Подтянуть ребёнка по магии',
+    desc: 'Купец нанимает тебя как репетитора для сына.',
+    reward: 3000, repGain: 5, combat: false, success: 0.88, failHealth: 0 },
+  // C-ранг (3 ориг + 3 новых)
+  { id: 'catch_thief', rank: 'C', icon: '🦹', name: 'Поймать карманника',
+    desc: 'На рынке Хартфорда орудует карманник.',
+    reward: 6000, repGain: 10, combat: true,
+    enemy: { name: 'Карманник', hp: 40, attack: 8, magic: 0 },
+    success: 0.75, failHealth: 18 },
+  { id: 'caravan_guard', rank: 'C', icon: '🛡️', name: 'Охрана каравана',
+    desc: 'Купцу нужна охрана каравана из Сангары в Хартфорд.',
+    reward: 8000, repGain: 12, combat: true,
+    enemy: { name: 'Бандиты', hp: 60, attack: 12, magic: 0 },
+    success: 0.7, failHealth: 20 },
+  { id: 'goblin_clear', rank: 'C', icon: '👹', name: 'Очистить пещеру от гоблинов',
+    desc: 'Гоблины поселились в пещере у деревни.',
+    reward: 9000, repGain: 13, combat: true,
+    enemy: { name: 'Стая гоблинов', hp: 70, attack: 10, magic: 5 },
+    success: 0.65, failHealth: 22 },
+  { id: 'haunted_house', rank: 'C', icon: '👻', name: 'Изгнать дух из дома',
+    desc: 'В старом доме Ониriса завёлся призрак. Хозяин боится спать.',
+    reward: 7500, repGain: 11, combat: true,
+    enemy: { name: 'Беспокойный Дух', hp: 50, attack: 6, magic: 18 },
+    success: 0.7, failHealth: 15 },
+  { id: 'tax_collector', rank: 'C', icon: '💰', name: 'Защитить сборщика налогов',
+    desc: 'Сборщик едет в опасные деревни. Сопроводить и охранять.',
+    reward: 8500, repGain: 12, combat: true,
+    enemy: { name: 'Возмущённые крестьяне', hp: 55, attack: 11, magic: 0 },
+    success: 0.72, failHealth: 18 },
+  { id: 'rune_decode', rank: 'C', icon: '📜', name: 'Расшифровать древние руны',
+    desc: 'Учёный из университета просит помочь с переводом.',
+    reward: 6500, repGain: 10, combat: false, success: 0.78, failHealth: 0 },
+  // B-ранг (3 ориг + 3 новых)
+  { id: 'troll_slay', rank: 'B', icon: '🧌', name: 'Убить горного тролля',
+    desc: 'Огромный тролль терроризирует горную дорогу.',
+    reward: 25000, repGain: 25, combat: true,
+    enemy: { name: 'Горный Тролль', hp: 120, attack: 22, magic: 0 },
+    success: 0.5, failHealth: 35 },
+  { id: 'artifact_recovery', rank: 'B', icon: '💎', name: 'Достать артефакт из руин',
+    desc: 'В древних руинах хранится магический артефакт.',
+    reward: 30000, repGain: 28, combat: true,
+    enemy: { name: 'Страж Руин', hp: 110, attack: 18, magic: 25 },
+    success: 0.5, failHealth: 30 },
+  { id: 'wyvern_hunt', rank: 'B', icon: '🐲', name: 'Охота на виверну',
+    desc: 'Виверна разоряет фермы.',
+    reward: 35000, repGain: 32, combat: true,
+    enemy: { name: 'Виверна', hp: 140, attack: 25, magic: 15 },
+    success: 0.45, failHealth: 40 },
+  { id: 'sea_serpent', rank: 'B', icon: '🐍', name: 'Морской змей у Сангары',
+    desc: 'Корабли не могут выйти из порта Сангары.',
+    reward: 32000, repGain: 30, combat: true,
+    enemy: { name: 'Морской Змей', hp: 130, attack: 20, magic: 22 },
+    success: 0.48, failHealth: 38 },
+  { id: 'cursed_forest', rank: 'B', icon: '🌳', name: 'Снять проклятье с леса',
+    desc: 'Алый Лес стал слишком алым — деревья кровоточат.',
+    reward: 28000, repGain: 27, combat: true,
+    enemy: { name: 'Древнее Проклятие', hp: 100, attack: 12, magic: 35 },
+    success: 0.5, failHealth: 32 },
+  { id: 'noble_kidnap', rank: 'B', icon: '👤', name: 'Спасти похищенного аристократа',
+    desc: 'Сына аристократа похитили. Семья платит щедро.',
+    reward: 40000, repGain: 30, combat: true,
+    enemy: { name: 'Банда наёмников', hp: 150, attack: 22, magic: 10 },
+    success: 0.42, failHealth: 38 },
+  // A-ранг (3 ориг + 2 новых)
+  { id: 'dark_mage', rank: 'A', icon: '🧙‍♂️', name: 'Уничтожить тёмного мага',
+    desc: 'Тёмный маг из гильдии Бездны.',
+    reward: 70000, repGain: 50, combat: true,
+    enemy: { name: 'Тёмный Маг Бездны', hp: 180, attack: 25, magic: 40 },
+    success: 0.4, failHealth: 50 },
+  { id: 'ancient_dragon', rank: 'A', icon: '🐉', name: 'Древний дракон',
+    desc: 'Древний дракон проснулся в горах Айвенгарда.',
+    reward: 90000, repGain: 60, combat: true,
+    enemy: { name: 'Древний Дракон', hp: 250, attack: 35, magic: 45 },
+    success: 0.35, failHealth: 60 },
+  { id: 'demon_lord', rank: 'A', icon: '👿', name: 'Демон из бездны',
+    desc: 'Из портала Бездны вырвался демон.',
+    reward: 100000, repGain: 65, combat: true,
+    enemy: { name: 'Демон Бездны', hp: 220, attack: 30, magic: 55 },
+    success: 0.35, failHealth: 60 },
+  { id: 'lich_tomb', rank: 'A', icon: '💀', name: 'Лич в катакомбах Хартфорда',
+    desc: 'Под Хартфордом проснулся древний лич. Поднимает мёртвых.',
+    reward: 95000, repGain: 62, combat: true,
+    enemy: { name: 'Древний Лич', hp: 230, attack: 28, magic: 50 },
+    success: 0.36, failHealth: 55 },
+  { id: 'dragongard_spy', rank: 'A', icon: '🗡️', name: 'Шпион Драконгарда',
+    desc: 'В правительстве Велморы засел вражеский шпион. Найти и обезвредить.',
+    reward: 80000, repGain: 55, combat: true,
+    enemy: { name: 'Имперский Ассасин', hp: 200, attack: 38, magic: 25 },
+    success: 0.38, failHealth: 50 },
+  // S-ранг (2 ориг + 1 новый)
+  { id: 's_legendary_beast', rank: 'S', icon: '👹', name: 'Легендарный Зверь',
+    desc: 'Только маг S-класса справится.',
+    reward: 250000, repGain: 100, combat: true,
+    enemy: { name: 'Легендарный Зверь', hp: 400, attack: 50, magic: 60 },
+    success: 0.3, failHealth: 80 },
+  { id: 's_dark_guild', rank: 'S', icon: '💀', name: 'Уничтожить тёмную гильдию',
+    desc: 'Уничтожить целую тёмную гильдию в одиночку.',
+    reward: 300000, repGain: 120, combat: true,
+    enemy: { name: 'Мастер Бездны', hp: 350, attack: 55, magic: 70 },
+    success: 0.25, failHealth: 90 },
+  { id: 's_morgan_lieutenant', rank: 'S', icon: '🕷️', name: 'Лейтенант Моргана',
+    desc: 'Прямой подчинённый Чернокнижника. Битва легендарного уровня.',
+    reward: 400000, repGain: 150, combat: true,
+    enemy: { name: 'Лейтенант Моргана', hp: 450, attack: 60, magic: 80 },
+    success: 0.2, failHealth: 95 }
+];
+
+/* ==========================================================
+   АРЕНА — ярусы боёв
+   ========================================================== */
+
+const ARENA_TIERS = [
+  { id: 1, name: 'Новичок', icon: '🥉', reqMagic: 0,  reward: 800,
+    enemy: { name: 'Соломенное чучело', hp: 30,  attack: 4,  magic: 0 } },
+  { id: 2, name: 'Уличный боец', icon: '🥋', reqMagic: 25, reward: 1500,
+    enemy: { name: 'Уличный боец', hp: 55,  attack: 9,  magic: 0 } },
+  { id: 3, name: 'Спарринг-маг', icon: '⚡', reqMagic: 45, reward: 3000,
+    enemy: { name: 'Маг-тренер', hp: 80,  attack: 12, magic: 18 } },
+  { id: 4, name: 'Ветеран', icon: '🛡️', reqMagic: 60, reward: 6000,
+    enemy: { name: 'Ветеран Арены', hp: 130, attack: 18, magic: 22 } },
+  { id: 5, name: 'Чемпион', icon: '🏆', reqMagic: 75, reward: 12000,
+    enemy: { name: 'Чемпион Арены', hp: 200, attack: 28, magic: 32 } },
+  { id: 6, name: 'Легенда', icon: '🌟', reqMagic: 90, reward: 25000,
+    enemy: { name: 'Легенда Арены', hp: 300, attack: 40, magic: 50 } }
+];
+
+/* ==========================================================
+   СОБЫТИЯ (оригинальные + 30 новых)
+   ========================================================== */
+
+const EVENTS = [
+  // ===== ДЕТСТВО (5-8) =====
+  {
+    id: 'first_magic_spark', minAge: 5, maxAge: 6,
+    condition: g => g.magic > 0,
+    title: 'Первая искра',
+    text: g => `Ты играл с игрушками, и вдруг одна вспыхнула магией (${g.magicType}). Родители в шоке.`,
+    choices: [
+      { text: 'Гордо показать ещё раз', effects: { control: +5, mind: +3 }, log: 'Родители отвели в магическую школу', heroPath: 1 },
+      { text: 'Испугаться и заплакать', effects: { happiness: -5, magic: -10 }, log: 'Родители скрыли способности', ordinaryPath: 1 },
+      { text: 'Сделать вид, что это не я', effects: { mind: +2, control: -5 }, log: 'Магия осталась без контроля' }
+    ]
+  },
+  {
+    id: 'no_magic_realization', minAge: 5, maxAge: 6,
+    condition: g => g.magic === 0,
+    title: 'Без дара',
+    text: () => 'В детском саду все пытаются делать фокусы. У тебя ничего не выходит.',
+    choices: [
+      { text: 'Расстроиться', effects: { happiness: -10 }, log: 'Принял отсутствие магии тяжело' },
+      { text: 'Решить, что буду лучшим в другом', effects: { mind: +5, happiness: +3 }, log: 'Нашёл мотивацию учиться', ordinaryPath: 1 },
+      { text: 'Просить волшебный амулет', effects: { happiness: +2 }, log: 'Семья потратилась на амулет' }
+    ]
+  },
+  {
+    id: 'hartford_chaos', minAge: 5, maxAge: 8,
+    condition: g => g.city === 'Хартфорд',
+    title: 'Хаос в Хартфорде',
+    text: () => 'Родители ведут тебя на праздник. Внезапно — взрыв! Маги Пылающей Звезды снова устроили драку.',
+    choices: [
+      { text: 'Восхититься: хочу быть как они!', effects: { happiness: +10 }, log: 'Загорелся мечтой о Пылающей Звезде', flag: 'wants_burning_star', heroPath: 1 },
+      { text: 'Согласиться: маги опасны', effects: { mind: +3 }, log: 'Невзлюбил магов с детства' },
+      { text: 'Тихо подобрать обломок', effects: { happiness: +2 }, log: 'Начал коллекцию редкостей' }
+    ]
+  },
+  {
+    id: 'orphan_struggle', minAge: 6, maxAge: 8,
+    condition: g => g.family === 'Сироты (приют)',
+    title: 'Тяготы приюта',
+    text: () => 'В приюте сурово. Еды мало, старшие забирают игрушки.',
+    choices: [
+      { text: 'Подружиться со старшими', effects: { relations: +10, happiness: +5 }, log: 'Стал своим среди старших' },
+      { text: 'Сбежать на улицу', effects: { health: -10, money: +500 }, log: 'Подрабатывал на улице' },
+      { text: 'Терпеть, мечтать', effects: { mind: +5, happiness: -5 }, log: 'Уходил в книги' }
+    ]
+  },
+  {
+    id: 'noble_pressure', minAge: 6, maxAge: 9,
+    condition: g => g.family === 'Аристократы',
+    title: 'Бремя имени',
+    text: () => 'Родители-аристократы требуют идеального поведения.',
+    choices: [
+      { text: 'Стать примерным наследником', effects: { mind: +8, happiness: -10, relations: +5 }, log: 'Стал примерным наследником' },
+      { text: 'Бунтовать втайне', effects: { happiness: +5, mind: -3 }, log: 'Тайно бунтовал' },
+      { text: 'Прямой бунт', effects: { happiness: +15, relations: -20 }, log: 'Открыто противоречил семье' }
+    ]
+  },
+  // НОВЫЕ — детство
+  {
+    id: 'imaginary_friend', minAge: 5, maxAge: 7,
+    condition: g => g.magic > 30,
+    title: 'Воображаемый друг',
+    text: () => 'Ты разговариваешь со светящимся существом, которого больше никто не видит.',
+    choices: [
+      { text: 'Это настоящий дух — поверить', effects: { magic: +5, happiness: +10 }, log: 'Дух стал тайным другом' },
+      { text: 'Перестать с ним играть', effects: { happiness: -5, mind: +3 }, log: 'Прогнал духа' },
+      { text: 'Рассказать родителям', effects: { magic: +3 }, log: 'Родители вызвали мага-целителя' }
+    ]
+  },
+  {
+    id: 'forest_lost', minAge: 6, maxAge: 8,
+    condition: g => g.city === 'Алый Лес' || g.city === 'Деревня Тихих Камней',
+    title: 'Заблудился в лесу',
+    text: () => 'Ты заигрался и потерялся в лесу. Темнеет.',
+    choices: [
+      { text: 'Ждать и кричать', effects: 'random', randomChoice: [
+        { chance: 0.6, effects: { happiness: -10 }, log: 'Родители нашли через ночь' },
+        { chance: 0.4, effects: { health: -15, happiness: -15 }, log: 'Провёл ночь под дождём' }
+      ]},
+      { text: 'Идти за светом фей', effects: { mind: +5, happiness: +10, magic: +3 }, log: 'Феи вывели из леса' },
+      { text: 'Сделать укрытие', effects: { health: -5, mind: +8 }, log: 'Научился выживать' }
+    ]
+  },
+  {
+    id: 'magical_grandparent', minAge: 6, maxAge: 9,
+    condition: g => g.family === 'Магическая династия',
+    title: 'Урок от деда',
+    text: () => 'Дедушка-маг предлагает учить тебя своему искусству вне школы.',
+    choices: [
+      { text: 'С восторгом согласиться', effects: { magic: +8, control: +5, mind: +3 }, log: 'Дед стал наставником' },
+      { text: 'Скучно, отказаться', effects: { happiness: +3, relations: -5 }, log: 'Расстроил деда' },
+      { text: 'Только летом', effects: { magic: +3, happiness: +5 }, log: 'Сезонное обучение у деда' }
+    ]
+  },
+
+  // ===== ШКОЛА (7-12) =====
+  {
+    id: 'school_choice', minAge: 7, maxAge: 7,
+    condition: () => true,
+    title: 'Выбор школы',
+    text: () => 'Тебе семь — пора в школу.',
+    choices: [
+      { text: 'Обычная городская школа', effects: { mind: +5 }, log: 'Пошёл в обычную школу', ordinaryPath: 1 },
+      { text: 'Магическая академия', effects: { mind: +8, control: +10, happiness: -3, money: -10000 }, log: 'Поступил в магическую академию', requires: g => g.magic > 0, flag: 'magic_school', heroPath: 1 },
+      { text: 'Домашнее обучение', effects: { mind: +3, happiness: -5, relations: -10 }, log: 'Учился дома' }
+    ]
+  },
+  {
+    id: 'school_bully', minAge: 9, maxAge: 11,
+    condition: () => true,
+    title: 'Школьный задира',
+    text: () => 'Старший отбирает у одноклассника обед.',
+    choices: [
+      { text: 'Вмешаться', effects: { health: -10, reputation: +5, relations: +10 }, log: 'Заступился за слабого', requires: g => g.health > 50, heroPath: 1 },
+      { text: 'Сказать учителю', effects: { health: -5, mind: +3 }, log: 'Доложил учителю' },
+      { text: 'Промолчать', effects: { happiness: -5 }, log: 'Промолчал, чувствуя вину' },
+      { text: 'Присоединиться к нему', effects: { reputation: -10, happiness: +3 }, log: 'Стал частью банды задир', villainPath: 1 }
+    ]
+  },
+  {
+    id: 'find_strange_book', minAge: 10, maxAge: 12,
+    condition: g => g.mind > 40,
+    title: 'Странная книга',
+    text: () => 'На чердаке ты нашёл старую запылённую книгу с символами.',
+    choices: [
+      { text: 'Изучить', effects: { mind: +5, magic: +5, control: +3 }, log: 'Открыл редкую магию из старой книги' },
+      { text: 'Отдать родителям', effects: { money: +1000 }, log: 'Продал книгу за гроши' },
+      { text: 'Спрятать на потом', effects: {}, log: 'Спрятал книгу', flag: 'hidden_book' }
+    ]
+  },
+  {
+    id: 'first_friend', minAge: 8, maxAge: 9,
+    condition: () => true,
+    title: 'Первый друг',
+    text: () => 'В классе появился новенький.',
+    choices: [
+      { text: 'Подойти и заговорить', effects: { relations: +15, happiness: +10 }, log: 'Нашёл лучшего друга', special: 'add_best_friend' },
+      { text: 'Игнорировать', effects: {}, log: 'Прошёл мимо' },
+      { text: 'Подшутить над ним', effects: { reputation: +5, relations: -10 }, log: 'Стал популярным среди задир' }
+    ]
+  },
+  {
+    id: 'dragon_slayer_dream', minAge: 11, maxAge: 13,
+    condition: g => g.magicPotential === 'Гениальный' && Math.random() < 0.5,
+    title: 'Зов дракона',
+    text: () => 'Тебе снится дракон. Он будто зовёт тебя в горы.',
+    choices: [
+      { text: 'Сбежать из дома искать дракона', effects: 'random', randomChoice: [
+        { chance: 0.3, effects: { magic: +25, control: +30, health: -10 }, log: 'Встретил дракона! Стал Драконоборцем', special: 'become_dragon_slayer' },
+        { chance: 0.7, effects: { health: -20, happiness: -10 }, log: 'Год блуждал в горах напрасно' }
+      ]},
+      { text: 'Рассказать родителям', effects: { mind: +5 }, log: 'Родители дали книги о драконах' },
+      { text: 'Записать сон и забыть', effects: {}, log: 'Записал сон в дневник' }
+    ]
+  },
+  {
+    id: 'magical_pet', minAge: 11, maxAge: 12,
+    condition: g => g.family === 'Купеческая семья' || g.family === 'Аристократы' || g.family === 'Магическая династия',
+    title: 'Партнёр на всю жизнь',
+    text: () => 'В зоомагазине Хартфорда продают магических котов-партнёров.',
+    choices: [
+      { text: 'Купить магического кота', effects: { happiness: +20, relations: +10, magic: +5 }, log: 'Завёл магического кота-партнёра', flag: 'has_magic_pet' },
+      { text: 'Купить обычного кота', effects: { happiness: +5 }, log: 'Завёл обычного кота' },
+      { text: 'Отказаться', effects: {}, log: 'Прошёл мимо магазина' }
+    ]
+  },
+  // НОВЫЕ — школа
+  {
+    id: 'school_exam', minAge: 10, maxAge: 12,
+    condition: g => g.flags.magic_school,
+    title: 'Большой экзамен',
+    text: () => 'В магической академии — годовой экзамен. Все нервничают.',
+    choices: [
+      { text: 'Готовиться неделями', effects: { mind: +10, happiness: -5, control: +5 }, log: 'Сдал экзамен на отлично' },
+      { text: 'Списать у соседа', effects: 'random', randomChoice: [
+        { chance: 0.5, effects: { mind: +3, reputation: -5 }, log: 'Списал и сдал' },
+        { chance: 0.5, effects: { happiness: -15, mind: -3 }, log: 'Поймали за списыванием' }
+      ]},
+      { text: 'Импровизировать', effects: 'random', randomChoice: [
+        { chance: 0.4, effects: { mind: +5, control: +8 }, log: 'Импровизация удалась' },
+        { chance: 0.6, effects: { happiness: -10 }, log: 'Завалил экзамен' }
+      ]}
+    ]
+  },
+  {
+    id: 'street_fight', minAge: 12, maxAge: 14,
+    condition: g => g.family === 'Простые горожане' || g.family === 'Сироты (приют)',
+    title: 'Уличная драка',
+    text: () => 'Местные ребята задирают на улице. Один лезет в драку.',
+    choices: [
+      { text: 'Драться', effects: 'random', randomChoice: [
+        { chance: 0.5, effects: { reputation: +8, health: -8 }, log: 'Победил в уличной драке' },
+        { chance: 0.5, effects: { health: -20, reputation: -5 }, log: 'Получил по полной' }
+      ]},
+      { text: 'Применить магию', effects: { reputation: +12, control: +3 }, log: 'Магией разогнал хулиганов', requires: g => g.magic > 30 },
+      { text: 'Убежать', effects: { happiness: -5, health: +0 }, log: 'Сбежал от драки' }
+    ]
+  },
+  {
+    id: 'church_calling', minAge: 11, maxAge: 13,
+    condition: () => true,
+    title: 'Зов храма Велморы',
+    text: () => 'Жрец Велморийского храма предлагает тебе попробовать стать послушником.',
+    choices: [
+      { text: 'Согласиться', effects: { mind: +10, magic: +3, happiness: +5 }, log: 'Стал послушником храма', flag: 'religious' },
+      { text: 'Отказаться вежливо', effects: { mind: +2 }, log: 'Отказался от храма' },
+      { text: 'Грубо отказать', effects: { reputation: -5, happiness: +3 }, log: 'Оскорбил жреца' }
+    ]
+  },
+
+  // ===== ПОДРОСТКОВЫЙ (13-17) =====
+  {
+    id: 'guild_recruitment', minAge: 13, maxAge: 16,
+    condition: g => g.magic > 40 && !g.inGuild,
+    title: 'Вербовщик гильдии',
+    text: () => 'К тебе подходит вербовщик: «У тебя есть потенциал».',
+    choices: [
+      { text: 'Согласиться сразу', effects: { money: +5000, reputation: +10 }, log: 'Стал учеником гильдии', special: 'join_guild', heroPath: 1 },
+      { text: 'Сказать: мечтаю о Пылающей Звезде', effects: 'random', randomChoice: [
+        { chance: 0.7, effects: { money: +3000, reputation: +5 }, log: 'Принят в Пылающую Звезду!', special: 'join_burning_star' },
+        { chance: 0.3, effects: { happiness: -10 }, log: 'Пылающая Звезда не приняла ученика' }
+      ]},
+      { text: 'Отказаться, хочу учиться', effects: { mind: +5 }, log: 'Отказался от гильдии ради учёбы' }
+    ]
+  },
+  {
+    id: 'first_love', minAge: 14, maxAge: 16,
+    condition: () => true,
+    title: 'Первая любовь',
+    text: () => 'Сердце колотится каждый раз. Это первая любовь.',
+    choices: [
+      { text: 'Признаться напрямую', effects: 'random', randomChoice: [
+        { chance: 0.5, effects: { happiness: +30, relations: +20 }, log: 'Первая любовь оказалась взаимной', special: 'add_lover' },
+        { chance: 0.5, effects: { happiness: -15 }, log: 'Первая любовь — первый отказ' }
+      ]},
+      { text: 'Молча страдать', effects: { happiness: -10, mind: -3 }, log: 'Молча страдал от любви' },
+      { text: 'Передать записку через друзей', effects: { happiness: +15, relations: +10 }, log: 'Записка сработала', special: 'add_lover' }
+    ]
+  },
+  {
+    id: 'beast_attack', minAge: 15, maxAge: 17,
+    condition: g => (g.city === 'Алый Лес' || g.city === 'Деревня Тихих Камней') && Math.random() < 0.3,
+    title: 'Нападение горного зверя',
+    text: () => 'На деревню напал горный зверь — огромный монстр.',
+    choices: [
+      { text: 'Сражаться магией', effects: 'random', randomChoice: [
+        { chance: 0.6, effects: { reputation: +30, magic: +5, control: +10 }, log: 'Победил зверя!', heroPath: 1 },
+        { chance: 0.4, effects: { health: -40 }, log: 'Чуть не погиб от зверя' }
+      ], requires: g => g.magic > 40 },
+      { text: 'Спрятаться', effects: { happiness: -10 }, log: 'Спрятался от зверя' },
+      { text: 'Эвакуировать детей', effects: { health: -10, reputation: +15 }, log: 'Спас детей деревни', heroPath: 1 }
+    ]
+  },
+  // НОВЫЕ — подростковый
+  {
+    id: 'rebellion_against_parents', minAge: 14, maxAge: 16,
+    condition: () => true,
+    title: 'Подростковый бунт',
+    text: () => 'Хочется свободы. Родители не дают.',
+    choices: [
+      { text: 'Уйти из дома на пару дней', effects: { happiness: +10, relations: -15, health: -5 }, log: 'Сбежал из дома' },
+      { text: 'Громко спорить', effects: { happiness: +5, relations: -8 }, log: 'Открытый конфликт с родителями' },
+      { text: 'Стерпеть и подождать совершеннолетия', effects: { happiness: -5, mind: +5 }, log: 'Терпел дома' }
+    ]
+  },
+  {
+    id: 'midnight_party', minAge: 15, maxAge: 17,
+    condition: g => g.city === 'Хартфорд' || g.city === 'Кристалис',
+    title: 'Ночная вечеринка',
+    text: () => 'Друзья зовут на нелегальную вечеринку в Хартфорде. Алкоголь, магия, опасность.',
+    choices: [
+      { text: 'Пойти и оторваться', effects: { happiness: +20, relations: +10, health: -8 }, log: 'Зажёг на вечеринке' },
+      { text: 'Пойти, но трезвым', effects: { happiness: +8, relations: +5 }, log: 'Хорошо провёл вечер' },
+      { text: 'Остаться дома', effects: { mind: +3 }, log: 'Пропустил вечеринку' }
+    ]
+  },
+  {
+    id: 'apprenticeship', minAge: 15, maxAge: 17,
+    condition: g => g.magic > 50,
+    title: 'Предложение наставника',
+    text: () => 'Известный маг из университета предлагает тебе стать его учеником.',
+    choices: [
+      { text: 'Принять', effects: { magic: +10, control: +10, mind: +5 }, log: 'Получил наставника из университета', special: 'add_apprentice' },
+      { text: 'Отказаться вежливо', effects: { mind: +2 }, log: 'Отклонил предложение наставника' },
+      { text: 'Попросить деньги за обучение', effects: { reputation: -5 }, log: 'Маг отказался обучать наглеца' }
+    ]
+  },
+  {
+    id: 'discover_talent', minAge: 13, maxAge: 16,
+    condition: g => g.magic === 0,
+    title: 'Скрытый талант',
+    text: () => 'Тренер замечает: ты быстрее и сильнее других. Может, тебе в боевые искусства?',
+    choices: [
+      { text: 'Тренироваться серьёзно', effects: { health: +15, control: +10 }, log: 'Стал перспективным бойцом', flag: 'martial_artist' },
+      { text: 'Не интересно', effects: {}, log: 'Отказался от тренировок' },
+      { text: 'Заняться для собственного развития', effects: { health: +5, happiness: +5 }, log: 'Любительски занимался' }
+    ]
+  },
+
+  // ===== ВЗРОСЛЫЕ СОБЫТИЯ (18+) =====
+  {
+    id: 'life_path', minAge: 18, maxAge: 18,
+    condition: () => true,
+    title: 'Развилка судьбы',
+    text: () => 'Школа окончена. Что дальше?',
+    choices: [
+      { text: 'Светлая гильдия', effects: { reputation: +10, money: +5000 }, log: 'Стал учеником гильдии', special: 'join_guild', requires: g => g.magic > 30 && !g.inGuild, heroPath: 1 },
+      { text: 'Магический университет', effects: { mind: +20, money: -10000 }, log: 'Поступил в магический университет', requires: g => g.mind > 60, flag: 'university' },
+      { text: 'Открыть своё дело', effects: { money: -20000 }, log: 'Начал своё дело', requires: g => g.money >= 20000, flag: 'business_owner' },
+      { text: 'Стать кузнецом', effects: { health: +5, money: +3000 }, log: 'Стал кузнецом', special: 'profession_smith' },
+      { text: 'Стать торговцем', effects: { mind: +5, money: +5000 }, log: 'Стал торговцем', special: 'profession_trader' },
+      { text: 'Стать рыбаком', effects: { health: +5, happiness: +5 }, log: 'Стал рыбаком', special: 'profession_fisher' },
+      { text: 'Стать поваром', effects: { happiness: +5, money: +2000 }, log: 'Стал поваром', special: 'profession_cook' },
+      { text: 'Стать наёмником-одиночкой', effects: { reputation: -5, money: +8000 }, log: 'Стал наёмником', special: 'profession_mercenary', requires: g => g.health > 60 },
+      { text: 'Путешествовать', effects: { happiness: +20, health: +5, money: -3000 }, log: 'Уехал смотреть мир', special: 'travel_random' },
+      { text: 'Тёмная гильдия', effects: { money: +30000, reputation: -20 }, log: 'Вступил в тёмную гильдию', special: 'join_dark_guild', requires: g => g.happiness < 30 || g.money < 5000, villainPath: 2 }
+    ]
+  },
+  {
+    id: 'first_mission', minAge: 18, maxAge: 22,
+    condition: g => g.inGuild && !g.isDarkGuild,
+    title: 'Первое задание',
+    text: g => `Доска заданий в гильдии "${g.inGuild}".`,
+    choices: [
+      { text: 'Ранг D — найти кота. 1000 К', effects: { money: +1000, reputation: +5 }, log: 'Выполнил простое задание' },
+      { text: 'Ранг C — поймать вора. 5000 К', effects: 'random', randomChoice: [
+        { chance: 0.7, effects: { money: +5000, reputation: +10 }, log: 'Поймал вора' },
+        { chance: 0.3, effects: { health: -15, reputation: -3 }, log: 'Вор сбежал, получил травму' }
+      ]},
+      { text: 'Ранг B — монстр. 20000 К', effects: 'random', randomChoice: [
+        { chance: 0.5, effects: { money: +20000, reputation: +20, control: +5 }, log: 'Победил опасного монстра' },
+        { chance: 0.5, effects: { health: -30 }, log: 'Чуть не погиб от монстра' }
+      ], requires: g => g.magic > 50 }
+    ]
+  },
+  {
+    id: 'dark_mission', minAge: 18, maxAge: 30,
+    condition: g => g.isDarkGuild,
+    title: 'Заказ из тени',
+    text: () => 'Мастер тёмной гильдии даёт задание.',
+    choices: [
+      { text: 'Ограбление каравана', effects: 'random', randomChoice: [
+        { chance: 0.6, effects: { money: +30000, reputation: -10 }, log: 'Ограбил караван', crime: true, villainPath: 1 },
+        { chance: 0.4, effects: { health: -20, money: +5000 }, log: 'Караван оказался под охраной', crime: true, villainPath: 1 }
+      ]},
+      { text: 'Убрать свидетеля', effects: 'random', randomChoice: [
+        { chance: 0.7, effects: { money: +50000, happiness: -15 }, log: 'Совершил тёмное дело', crime: true, villainPath: 2 },
+        { chance: 0.3, effects: { health: -30 }, log: 'Не справился с заданием', crime: true, villainPath: 1 }
+      ]},
+      { text: 'Отказаться', effects: { happiness: -5, reputation: -5 }, log: 'Отказался от заказа' }
+    ]
+  },
+  {
+    id: 'serious_relationship', minAge: 21, maxAge: 30,
+    condition: g => g.relations > 50 && !g.isMarried,
+    title: 'Серьёзный шаг',
+    text: () => 'Партнёр предлагает съехаться.',
+    choices: [
+      { text: 'Согласиться съехаться', effects: { happiness: +20, money: -5000 }, log: 'Начал совместную жизнь' },
+      { text: 'Предложить свадьбу', effects: { happiness: +40, money: -50000, relations: +20 }, log: 'Сыграл свадьбу', special: 'get_married' },
+      { text: 'Отказаться', effects: { happiness: -25, relations: -30 }, log: 'Расстался с партнёром' }
+    ]
+  },
+  {
+    id: 'magic_deficiency', minAge: 19, maxAge: 28,
+    condition: g => g.magic > 60 && g.health < 60,
+    title: 'Магическое истощение',
+    text: () => 'После сложного задания ты вырубился. Диагноз: магическое истощение.',
+    choices: [
+      { text: 'Лечиться полгода', effects: { health: +30, money: -15000 }, log: 'Лечился от истощения' },
+      { text: 'Игнорировать, работать дальше', effects: 'random', randomChoice: [
+        { chance: 0.6, effects: { money: +10000, health: -10 }, log: 'Работал через силу' },
+        { chance: 0.4, effects: { health: -40, magic: -20 }, log: 'Истощение подорвало здоровье' }
+      ]}
+    ]
+  },
+
+  // ===== ВСТРЕЧИ С КАНОН-ПЕРСОНАЖАМИ =====
+  {
+    id: 'meet_rayden', minAge: 13, maxAge: 25,
+    condition: g => g.inGuild === 'Пылающая Звезда' && !g.canonFriends.rayden,
+    title: 'Встреча с Райденом',
+    text: () => 'В гильдии шумно. Парень с алыми волосами орёт: «Я весь горю!» Это Райден Шторм.',
+    choices: [
+      { text: 'Бросить ему вызов на драку', effects: 'random', randomChoice: [
+        { chance: 0.3, effects: { health: -25, reputation: +15 }, log: 'Дрался с Райденом — едва выжил', special: 'meet_rayden_friend' },
+        { chance: 0.7, effects: { health: -35, reputation: +20 }, log: 'Райден разнёс в щепки, но зауважал', special: 'meet_rayden_friend' }
+      ]},
+      { text: 'Поздороваться и подружиться', effects: { happiness: +15, relations: +10 }, log: 'Подружился с Райденом', special: 'meet_rayden_friend' },
+      { text: 'Не связываться', effects: {}, log: 'Прошёл мимо Райдена' }
+    ]
+  },
+  {
+    id: 'meet_selena', minAge: 15, maxAge: 30,
+    condition: g => g.inGuild === 'Пылающая Звезда' && !g.canonFriends.selena,
+    title: 'Встреча с Селеной',
+    text: () => 'В гильдию входит Селена Вермиллион. Все замирают. Маг S-класса смотрит на тебя.',
+    choices: [
+      { text: 'Тренироваться с ней', effects: { control: +15, health: -10, mind: +5 }, log: 'Тренировался с Селеной', special: 'meet_selena_friend' },
+      { text: 'Угостить пирогом', effects: { money: -1000, relations: +10 }, log: 'Угостил Селену пирогом', special: 'meet_selena_friend' },
+      { text: 'Постараться не привлекать внимания', effects: { happiness: -3 }, log: 'Постарался не пересекаться с Селеной' }
+    ]
+  },
+  {
+    id: 'meet_caleb', minAge: 14, maxAge: 28,
+    condition: g => g.inGuild === 'Пылающая Звезда' && !g.canonFriends.caleb,
+    title: 'Встреча с Калебом',
+    text: () => 'Парень с тёмными волосами почему-то снова без рубашки. «Привет, я Калеб Айскрафт».',
+    choices: [
+      { text: 'Поинтересоваться его магией льда', effects: { mind: +5, control: +5 }, log: 'Калеб объяснил магию Создания Льда', special: 'meet_caleb_friend' },
+      { text: 'Спросить, где его одежда', effects: { happiness: +5, relations: +5 }, log: 'Подружился с Калебом над его привычкой', special: 'meet_caleb_friend' },
+      { text: 'Игнорировать', effects: {}, log: 'Не стал общаться с Калебом' }
+    ]
+  },
+  {
+    id: 'meet_adelina', minAge: 14, maxAge: 25,
+    condition: g => g.inGuild === 'Пылающая Звезда' && !g.canonFriends.adelina,
+    title: 'Встреча с Аделиной',
+    text: () => 'Светловолосая девушка с ключами на поясе спрашивает: «Где найти редких духов?»',
+    choices: [
+      { text: 'Помочь ей с поиском', effects: { relations: +15, happiness: +10 }, log: 'Помог Аделине с поисками духов', special: 'meet_adelina_friend' },
+      { text: 'Рассказать о слухах', effects: { mind: +3, relations: +5 }, log: 'Поделился слухами с Аделиной', special: 'meet_adelina_friend' },
+      { text: 'Сказать, что не знаю', effects: {}, log: 'Не помог Аделине' }
+    ]
+  },
+  {
+    id: 'meet_thor', minAge: 18, maxAge: 30,
+    condition: g => g.inGuild === 'Пылающая Звезда' && g.magic > 60 && !g.canonFriends.thor,
+    title: 'Встреча с Тором',
+    text: () => 'Высокий мужчина с молниями в глазах смотрит на тебя сверху вниз. «Я Тор Громовержец».',
+    choices: [
+      { text: 'Принять вызов', effects: 'random', randomChoice: [
+        { chance: 0.4, effects: { reputation: +30, control: +10 }, log: 'Достойно сражался с Тором', special: 'meet_thor_friend' },
+        { chance: 0.6, effects: { health: -30, reputation: +10 }, log: 'Тор показал, кто здесь сильнейший', special: 'meet_thor_friend' }
+      ]},
+      { text: 'Признать его превосходство', effects: { relations: +10 }, log: 'Признал Тора сильнее' },
+      { text: 'Игнорировать', effects: {}, log: 'Прошёл мимо Тора' }
+    ]
+  },
+  {
+    id: 'meet_silvian', minAge: 18, maxAge: 35,
+    condition: g => g.reputation > 50 && !g.canonFriends.silvian && Math.random() < 0.3,
+    title: 'Загадочный незнакомец',
+    text: () => 'Человек с татуировкой на лице. «Меня зовут Сильвиан Полуночник».',
+    choices: [
+      { text: 'Принять предложение объединиться', effects: { reputation: +20, control: +10 }, log: 'Стал союзником Crime Sorcière', special: 'meet_silvian_friend', heroPath: 1 },
+      { text: 'Спросить о его прошлом', effects: { mind: +10 }, log: 'Узнал о трагедии Сильвиана' },
+      { text: 'Сказать: «Совет тебя ищет»', effects: { reputation: +10, happiness: -5 }, log: 'Сообщил о Сильвиане Совету' }
+    ]
+  },
+  {
+    id: 'meet_mira', minAge: 17, maxAge: 30,
+    condition: g => g.inGuild === 'Пылающая Звезда' && !g.canonFriends.mira,
+    title: 'Встреча с Мирой',
+    text: () => 'Прекрасная женщина с белыми волосами улыбается тебе из-за барной стойки. «Я Мира Сиреневая Заря».',
+    choices: [
+      { text: 'Расспросить о её прошлом', effects: { mind: +5, relations: +10 }, log: 'Узнал о тёмной стороне Миры', special: 'meet_mira_friend' },
+      { text: 'Заказать напиток', effects: { money: -500, happiness: +10 }, log: 'Стал постоянным клиентом Миры', special: 'meet_mira_friend' },
+      { text: 'Уйти', effects: {}, log: 'Прошёл мимо Миры' }
+    ]
+  },
+  // НОВЫЕ — встречи и романтика с канон-персонажами
+  {
+    id: 'canon_confession', minAge: 20, maxAge: 45,
+    condition: g => !g.isMarried && Object.keys(g.canonFriends).length > 0 && hasHighBondCanon(g) && Math.random() < 0.6,
+    title: 'Признание Легенде',
+    text: g => {
+      const id = topBondCanonId(g);
+      const c = CANON_CHARS[id];
+      return `${c.name} долго смотрит на тебя. «У нас особая связь. Я хочу, чтобы это стало чем-то большим». Это твой шанс.`;
+    },
+    choices: [
+      { text: 'Признаться в любви', effects: { happiness: +30, relations: +20 }, log: 'Признался канон-персонажу', special: 'canon_lover_start' },
+      { text: 'Поцеловать', effects: { happiness: +25, relations: +15 }, log: 'Первый поцелуй с легендой', special: 'canon_lover_start' },
+      { text: 'Сказать, что только дружба', effects: { happiness: -10 }, log: 'Отказал канон-персонажу' }
+    ]
+  },
+  {
+    id: 'canon_marriage', minAge: 22, maxAge: 50,
+    condition: g => !g.isMarried && g.canonLoverId && g.canonFriends[g.canonLoverId] && g.canonFriends[g.canonLoverId].bond >= 85,
+    title: 'Предложение Легенде',
+    text: g => `${CANON_CHARS[g.canonLoverId].name} ждёт от тебя следующего шага. Готов ли ты?`,
+    choices: [
+      { text: 'Сделать предложение', effects: { happiness: +50, money: -100000 }, log: 'Сделал предложение канон-персонажу', special: 'canon_marriage' },
+      { text: 'Подождать ещё', effects: { happiness: -10, relations: -5 }, log: 'Отложил предложение' }
+    ]
+  },
+
+  // ===== СОБЫТИЯ МИРА ВЕЛМОРЫ =====
+  {
+    id: 'sanctuary_invitation', minAge: 19, maxAge: 30,
+    condition: g => g.inGuild === 'Пылающая Звезда' && g.magic > 70,
+    title: 'Святилище Звёзд',
+    text: () => 'Старейшина Магнус: «Раз в год Пылающая Звезда посещает Святилище Звёзд».',
+    choices: [
+      { text: 'Принять участие в экзамене S-класса', effects: 'random', randomChoice: [
+        { chance: 0.3, effects: { magic: +15, control: +15, reputation: +50 }, log: 'Прошёл экзамен S-класса в Святилище!', special: 'become_s_class', heroPath: 2 },
+        { chance: 0.7, effects: { health: -20, mind: +5 }, log: 'Не прошёл экзамен, но многому научился' }
+      ]},
+      { text: 'Помогать в качестве партнёра', effects: { relations: +20, reputation: +15 }, log: 'Помогал товарищу в Святилище', heroPath: 1 },
+      { text: 'Остаться в гильдии', effects: { happiness: -5 }, log: 'Пропустил поездку в Святилище' }
+    ]
+  },
+  {
+    id: 'velmora_tournament', minAge: 22, maxAge: 35,
+    condition: g => g.inGuild && !g.isDarkGuild && g.magic > 60,
+    title: 'Турнир Велморы',
+    text: () => 'Король Велморы объявляет Великий Турнир. Твоя гильдия должна выставить команду.',
+    choices: [
+      { text: 'Вызваться в команду', effects: 'random', randomChoice: [
+        { chance: 0.4, effects: { reputation: +100, money: +30000, control: +10 }, log: 'Гильдия выиграла Турнир!', special: 'tournament_win', heroPath: 2 },
+        { chance: 0.4, effects: { reputation: +30, money: +5000, health: -20 }, log: 'Команда выступила достойно, но не победила' },
+        { chance: 0.2, effects: { health: -40, reputation: -10 }, log: 'Опозорился на Турнире' }
+      ]},
+      { text: 'Болеть из зала', effects: { happiness: +10 }, log: 'Смотрел Турнир с трибун' },
+      { text: 'Игнорировать', effects: {}, log: 'Не интересовался Турниром' }
+    ]
+  },
+  {
+    id: 'artifact_crisis', minAge: 20, maxAge: 30,
+    condition: g => g.inGuild && !g.isDarkGuild && g.magic > 60 && !g.flags.artifact,
+    title: 'Артефакт Тьмы',
+    text: () => 'Тёмная гильдия Седьмая Печать активирует древний Артефакт Тьмы.',
+    choices: [
+      { text: 'Присоединиться к Альянсу гильдий', effects: 'random', randomChoice: [
+        { chance: 0.5, effects: { reputation: +60, magic: +5, control: +10 }, log: 'Помог уничтожить Артефакт Тьмы', flag: 'artifact', heroPath: 2 },
+        { chance: 0.5, effects: { health: -50, reputation: +30 }, log: 'Едва выжил в битве', flag: 'artifact', heroPath: 1 }
+      ]},
+      { text: 'Остаться защищать город', effects: { reputation: +20 }, log: 'Защищал город', flag: 'artifact' },
+      { text: 'Игнорировать', effects: { happiness: -5 }, log: 'Игнорировал угрозу Артефакта', flag: 'artifact' }
+    ]
+  },
+  // НОВЫЕ — события мира
+  {
+    id: 'royal_audience', minAge: 25, maxAge: 50,
+    condition: g => g.reputation > 150 && !g.flags.royal_audience,
+    title: 'Аудиенция у короля',
+    text: () => 'Король Велморы лично приглашает тебя на аудиенцию.',
+    choices: [
+      { text: 'Предложить свои услуги короне', effects: { reputation: +40, money: +50000 }, log: 'Стал советником короля', flag: 'royal_audience', heroPath: 1 },
+      { text: 'Просить помощи родному городу', effects: { reputation: +20, happiness: +15 }, log: 'Король выделил золото твоему городу', flag: 'royal_audience' },
+      { text: 'Грубо отказать', effects: { reputation: -30, happiness: +10 }, log: 'Оскорбил короля', flag: 'royal_audience', villainPath: 1 }
+    ]
+  },
+  {
+    id: 'dark_temptation', minAge: 22, maxAge: 40,
+    condition: g => !g.isDarkGuild && g.money < 5000 && g.magic > 50 && Math.random() < 0.3,
+    title: 'Тёмное искушение',
+    text: () => 'Тёмный посланник Бездны: «Перейди к нам — заплатим в десять раз больше».',
+    choices: [
+      { text: 'Согласиться', effects: { money: +80000, reputation: -50, happiness: -20 }, log: 'Перешёл на тёмную сторону', special: 'join_dark_guild', villainPath: 3 },
+      { text: 'Отказать с честью', effects: { reputation: +15, happiness: +10 }, log: 'Отказал тёмным с честью', heroPath: 1 },
+      { text: 'Заманить и сдать страже', effects: 'random', randomChoice: [
+        { chance: 0.5, effects: { reputation: +30, money: +20000 }, log: 'Сдал тёмного посланника', heroPath: 1 },
+        { chance: 0.5, effects: { health: -30, reputation: +10 }, log: 'Посланник напал, но был побеждён', heroPath: 1 }
+      ]}
+    ]
+  },
+
+  // ===== СОБЫТИЯ ЭПИДЕМИЙ И БОЛЕЗНЕЙ =====
+  {
+    id: 'sangara_plague', minAge: 15, maxAge: 70,
+    condition: g => g.city === 'Сангара' && !g.disease && Math.random() < 0.2,
+    title: 'Эпидемия Чумы Сангары',
+    text: () => 'В порту Сангары началась вспышка Чумы. Маги-целители не справляются.',
+    choices: [
+      { text: 'Помочь целителям (риск заразиться)', effects: 'random', randomChoice: [
+        { chance: 0.4, effects: { reputation: +30, happiness: +15 }, log: 'Помог в эпидемии без последствий', heroPath: 2 },
+        { chance: 0.6, effects: { reputation: +20 }, log: 'Помогал, но заразился', special: 'catch_plague', heroPath: 1 }
+      ]},
+      { text: 'Уехать из города', effects: { money: -5000, happiness: -5 }, log: 'Сбежал от эпидемии' },
+      { text: 'Запереться дома', effects: { happiness: -10, mind: +3 }, log: 'Пересидел эпидемию дома' }
+    ]
+  },
+  {
+    id: 'magical_doctor', minAge: 25, maxAge: 70,
+    condition: g => g.disease && g.disease.severity >= 2 && Math.random() < 0.5,
+    title: 'Слухи о целителе',
+    text: g => `Тебе подсказали о редком магическом целителе — он лечит ${g.disease.name}, но просит много.`,
+    choices: [
+      { text: 'Заплатить и лечиться', effects: 'random', randomChoice: [
+        { chance: 0.75, effects: { money: -40000, health: +20 }, log: 'Редкий целитель спас от болезни', special: 'cure_disease' },
+        { chance: 0.25, effects: { money: -40000 }, log: 'Целитель оказался шарлатаном' }
+      ], requires: g => g.money >= 40000 },
+      { text: 'Найти бесплатную помощь в храме', effects: 'random', randomChoice: [
+        { chance: 0.3, effects: {}, log: 'Храм частично помог с болезнью', special: 'cure_disease' },
+        { chance: 0.7, effects: { happiness: -5 }, log: 'Храм не смог помочь' }
+      ]},
+      { text: 'Терпеть', effects: { happiness: -5 }, log: 'Решил терпеть болезнь' }
+    ]
+  },
+
+  // ===== ВЗРОСЛАЯ ЖИЗНЬ =====
+  {
+    id: 's_class_exam', minAge: 25, maxAge: 35,
+    condition: g => g.inGuild && !g.isDarkGuild && g.magic > 75 && g.control > 60 && !g.sClass,
+    title: 'Экзамен S-класса',
+    text: () => 'Мастер: «Ты готов к экзамену на S-класс».',
+    choices: [
+      { text: 'Согласиться', effects: 'random', randomChoice: [
+        { chance: 0.5, effects: { reputation: +50, money: +50000 }, log: 'Стал магом S-класса!', special: 'become_s_class', heroPath: 2 },
+        { chance: 0.3, effects: { happiness: -15 }, log: 'Провалил экзамен S-класса' },
+        { chance: 0.2, effects: { health: -40 }, log: 'Серьёзно ранен на экзамене' }
+      ]},
+      { text: 'Тренироваться ещё', effects: { control: +10 }, log: 'Решил подождать с экзаменом' },
+      { text: 'Отказаться навсегда', effects: { happiness: +5 }, log: 'Отказался от пути S-класса' }
+    ]
+  },
+  {
+    id: 'child_born', minAge: 23, maxAge: 40,
+    condition: g => g.isMarried && g.children.length < 4 && Math.random() < 0.5,
+    title: 'Прибавление в семье',
+    text: g => `${g.spouseName} сообщает: «У нас будет ребёнок!»`,
+    choices: [
+      { text: 'Радоваться', effects: { happiness: +30, money: -10000 }, log: 'Стал родителем', special: 'have_child' },
+      { text: 'Бояться (мало денег)', effects: { happiness: -5, money: -10000 }, log: 'Стал родителем со страхом', special: 'have_child', requires: g => g.money < 20000 },
+      { text: 'Бросить семью', effects: { happiness: -30, relations: -50, money: +5000 }, log: 'Бросил семью', special: 'abandon_family', villainPath: 1 }
+    ]
+  },
+  {
+    id: 'dragongard_war', minAge: 27, maxAge: 28,
+    condition: () => true,
+    title: 'Война с Драконгардом',
+    text: () => 'Империя Драконгард объявила войну Велморе.',
+    choices: [
+      { text: 'Пойти добровольцем', effects: 'random', randomChoice: [
+        { chance: 0.7, effects: { reputation: +50, happiness: -10 }, log: 'Выжил на войне с Драконгардом', heroPath: 2 },
+        { chance: 0.3, effects: { health: -60 }, log: 'Тяжело ранен на войне', heroPath: 1 }
+      ], requires: g => g.inGuild && !g.isDarkGuild },
+      { text: 'Ждать призыва', effects: 'random', randomChoice: [
+        { chance: 0.5, effects: { happiness: -10 }, log: 'Призван в тыловую часть' },
+        { chance: 0.5, effects: {}, log: 'Не призвали на войну' }
+      ]},
+      { text: 'Уехать из страны', effects: { money: -50000, happiness: -10 }, log: 'Эмигрировал за море' },
+      { text: 'Уйти в подполье', effects: { happiness: -15 }, log: 'Скрывался от призыва' }
+    ]
+  },
+  {
+    id: 'confront_morgan', minAge: 28, maxAge: 35,
+    condition: g => g.magic > 90 && g.control > 80 && g.sClass && !g.flags.defeated_morgan && Math.random() < 0.4,
+    title: 'Тень Моргана',
+    text: () => 'Морган Чернокнижник появляется лично. «Ты сильный. Сразись со мной».',
+    choices: [
+      { text: 'Принять бой', effects: 'random', randomChoice: [
+        { chance: 0.2, effects: { reputation: +200, magic: +5 }, log: 'Победил Моргана — спас мир!', flag: 'defeated_morgan', heroPath: 3 },
+        { chance: 0.8, effects: { health: -70 }, log: 'Едва выжил после битвы с Морганом' }
+      ]},
+      { text: 'Сбежать', effects: { happiness: -10, reputation: -10 }, log: 'Сбежал от Моргана' },
+      { text: 'Присоединиться к нему', effects: { magic: +20, reputation: -100 }, log: 'Перешёл на сторону Моргана', villainPath: 3, flag: 'served_morgan' }
+    ]
+  },
+  {
+    id: 'second_magic', minAge: 30, maxAge: 50,
+    condition: g => g.magic > 70 && g.mind > 60 && !g.secondMagicType,
+    title: 'Овладеть вторым типом',
+    text: () => 'Старый маг предлагает обучить тебя второму типу магии.',
+    choices: [
+      { text: 'Принять обучение', effects: { mind: +10, control: +5, money: -30000 }, log: 'Освоил второй тип магии', special: 'learn_second_magic' },
+      { text: 'Слишком занят', effects: {}, log: 'Отказался от второго типа магии' }
+    ]
+  },
+  {
+    id: 'business_opportunity', minAge: 30, maxAge: 45,
+    condition: g => g.money > 100000,
+    title: 'Инвестиция',
+    text: () => 'Предлагают вложиться в магомобили — новую технологию Велморы.',
+    choices: [
+      { text: 'Вложить 100,000 К', effects: 'random', randomChoice: [
+        { chance: 0.5, effects: { money: +100000 }, log: 'Удачная инвестиция' },
+        { chance: 0.3, effects: { money: +200000 }, log: 'Магомобили взлетели' },
+        { chance: 0.2, effects: { money: -100000 }, log: 'Потерял всё на магомобилях' }
+      ]},
+      { text: 'Вложить 50,000 К', effects: 'random', randomChoice: [
+        { chance: 0.7, effects: { money: +30000 }, log: 'Скромная прибыль' },
+        { chance: 0.3, effects: { money: -50000 }, log: 'Инвестиция не выгорела' }
+      ]},
+      { text: 'Отказаться', effects: {}, log: 'Не рискнул деньгами' }
+    ]
+  },
+  {
+    id: 'parent_death', minAge: 35, maxAge: 55,
+    condition: g => g.parents.mother === 'жива' || g.parents.father === 'жив',
+    title: 'Утрата',
+    text: () => 'Один из твоих родителей умер.',
+    choices: [
+      { text: 'Поехать на похороны', effects: { happiness: -20, relations: +10 }, log: 'Похоронил родителя', special: 'parent_died' },
+      { text: 'Не ехать', effects: { happiness: -10 }, log: 'Не поехал на похороны', special: 'parent_died' },
+      { text: 'Унаследовать дело', effects: { money: +30000, happiness: -10 }, log: 'Унаследовал дело родителей', special: 'parent_died' }
+    ]
+  },
+  {
+    id: 'guild_master_offer', minAge: 45, maxAge: 60,
+    condition: g => g.sClass && g.reputation > 200 && !g.isGuildMaster,
+    title: 'Должность мастера',
+    text: () => 'Старый мастер уходит.',
+    choices: [
+      { text: 'Согласиться', effects: { reputation: +100, money: +30000 }, log: 'Стал мастером гильдии!', special: 'become_master', heroPath: 2 },
+      { text: 'Отказаться, рекомендовать другого', effects: { reputation: +20 }, log: 'Отказался от должности' },
+      { text: 'Уйти в отставку', effects: { happiness: +10 }, log: 'Ушёл на покой' }
+    ]
+  },
+  {
+    id: 'travel_offer', minAge: 25, maxAge: 60,
+    condition: g => g.money > 20000 && g.visitedCities.length < CITIES.length,
+    title: 'Зов дороги',
+    text: g => `Не побывал ещё в: ${CITIES.filter(c => !g.visitedCities.includes(c)).join(', ')}.`,
+    choices: [
+      { text: 'Отправиться в путешествие', effects: { money: -15000, happiness: +20, mind: +5 }, log: 'Отправился в путешествие', special: 'travel_next_city' },
+      { text: 'Заняться делами', effects: { money: +5000 }, log: 'Остался дома' }
+    ]
+  },
+  {
+    id: 'mentor_apprentice', minAge: 40, maxAge: 60,
+    condition: g => g.control > 70,
+    title: 'Молодой ученик',
+    text: () => 'Молодой маг просит стать его учителем.',
+    choices: [
+      { text: 'Согласиться', effects: { happiness: +15, reputation: +20 }, log: 'Стал наставником', special: 'add_apprentice', heroPath: 1 },
+      { text: 'Отказаться', effects: {}, log: 'Отказался от ученика' },
+      { text: 'Назначить плату', effects: { money: +15000, reputation: -10 }, log: 'Берёт деньги за обучение' }
+    ]
+  },
+  {
+    id: 'magic_decline', minAge: 55, maxAge: 65,
+    condition: g => g.magic > 30,
+    title: 'Закат магии',
+    text: () => 'Магия даётся всё сложнее. Это старость.',
+    choices: [
+      { text: 'Принять и уйти на покой', effects: { happiness: +10 }, log: 'Принял старение с достоинством' },
+      { text: 'Бороться, искать способы', effects: 'random', randomChoice: [
+        { chance: 0.2, effects: { magic: +10, happiness: +15 }, log: 'Нашёл редкий способ омоложения!' },
+        { chance: 0.8, effects: { health: -15, happiness: -10 }, log: 'Тщетные попытки удержать молодость' }
+      ]},
+      { text: 'Передать знания ученикам', effects: { reputation: +30, happiness: +20 }, log: 'Стал наставником-легендой', heroPath: 1 }
+    ]
+  },
+  {
+    id: 'child_grown', minAge: 45, maxAge: 60,
+    condition: g => g.children.length > 0,
+    title: 'Дети выросли',
+    text: g => `Твой ребёнок ${g.children[0]} стал взрослым. Что посоветуешь?`,
+    choices: [
+      { text: 'Пусть идёт в гильдию', effects: { happiness: +15, relations: +10 }, log: 'Сын/дочь ушёл в гильдию' },
+      { text: 'Пусть учится', effects: { happiness: +10, money: -20000 }, log: 'Сын/дочь поступил в университет' },
+      { text: 'Пусть решает сам', effects: { happiness: +5, relations: +5 }, log: 'Сын/дочь выбрал свой путь' }
+    ]
+  },
+  {
+    id: 'legacy_choice', minAge: 65, maxAge: 75,
+    condition: g => g.money > 100000,
+    title: 'Наследие',
+    text: () => 'Что оставишь после себя?',
+    choices: [
+      { text: 'Детям', effects: { happiness: +20 }, log: 'Оставил наследство детям', requires: g => g.children.length > 0 },
+      { text: 'Гильдии', effects: { reputation: +50 }, log: 'Завещал состояние гильдии', requires: g => !!g.inGuild },
+      { text: 'Сиротам Хартфорда', effects: { happiness: +30, reputation: +30 }, log: 'Помог сиротам', heroPath: 2 },
+      { text: 'Потратить на себя', effects: { happiness: +25, money: -50000 }, log: 'Прожил последние годы в роскоши' }
+    ]
+  },
+  // НОВЫЕ — зрелость и старость
+  {
+    id: 'midlife_crisis', minAge: 35, maxAge: 45,
+    condition: g => g.happiness < 50,
+    title: 'Кризис среднего возраста',
+    text: () => 'Жизнь идёт, а ты остался на месте. Что-то нужно менять.',
+    choices: [
+      { text: 'Купить дорогую вещь', effects: { money: -50000, happiness: +20 }, log: 'Купил то, о чём мечтал', requires: g => g.money >= 50000 },
+      { text: 'Сменить занятие', effects: { happiness: +15, mind: +5, money: -10000 }, log: 'Полностью сменил профессию' },
+      { text: 'Принять, что есть', effects: { mind: +10, happiness: +5 }, log: 'Смирился с жизнью' }
+    ]
+  },
+  {
+    id: 'health_decline', minAge: 55, maxAge: 75,
+    condition: g => g.health < 70,
+    title: 'Здоровье шалит',
+    text: () => 'Лекари говорят: либо лечишься серьёзно, либо ускоренное старение.',
+    choices: [
+      { text: 'Лечиться интенсивно', effects: { money: -30000, health: +25 }, log: 'Прошёл курс магического лечения', requires: g => g.money >= 30000 },
+      { text: 'Народные средства', effects: 'random', randomChoice: [
+        { chance: 0.5, effects: { health: +10 }, log: 'Травы помогли немного' },
+        { chance: 0.5, effects: { health: -10 }, log: 'Народные средства не работают' }
+      ]},
+      { text: 'Игнорировать', effects: { health: -15 }, log: 'Запустил здоровье' }
+    ]
+  },
+  {
+    id: 'grandchildren', minAge: 55, maxAge: 75,
+    condition: g => g.children.length > 0 && !g.flags.grandchildren,
+    title: 'Внуки!',
+    text: () => 'Один из твоих детей сообщает, что ты станешь дедушкой/бабушкой.',
+    choices: [
+      { text: 'Помочь финансово', effects: { money: -30000, happiness: +30 }, log: 'Поддержал детей деньгами', flag: 'grandchildren' },
+      { text: 'Стать активным дедом/бабушкой', effects: { happiness: +40, relations: +20 }, log: 'Активно нянчит внуков', flag: 'grandchildren' },
+      { text: 'Не вмешиваться', effects: { happiness: +10, relations: -10 }, log: 'Дистанцировался от внуков', flag: 'grandchildren' }
+    ]
+  },
+  {
+    id: 'old_rival_returns', minAge: 40, maxAge: 65,
+    condition: g => g.pathChoices.villain >= 2 && Math.random() < 0.3,
+    title: 'Старый враг возвращается',
+    text: () => 'Тот, кого ты обидел давно, нашёл тебя. И он зол.',
+    choices: [
+      { text: 'Драться', effects: 'random', randomChoice: [
+        { chance: 0.5, effects: { health: -25, reputation: +10 }, log: 'Победил старого врага' },
+        { chance: 0.5, effects: { health: -50 }, log: 'Старый враг отомстил' }
+      ]},
+      { text: 'Извиниться и заплатить', effects: { money: -50000, happiness: +10 }, log: 'Откупился от мстителя', requires: g => g.money >= 50000 },
+      { text: 'Убежать из города', effects: { happiness: -10, money: -10000 }, log: 'Сбежал от мстителя' }
+    ]
+  },
+  {
+    id: 'death_premonition', minAge: 75, maxAge: 90,
+    condition: g => g.magic > 50,
+    title: 'Предчувствие конца',
+    text: () => 'Маги старики говорят: «Я чувствую конец близко». Что сделаешь напоследок?',
+    choices: [
+      { text: 'Написать книгу мемуаров', effects: { reputation: +50, mind: +10 }, log: 'Написал мемуары для потомков', heroPath: 1 },
+      { text: 'Помириться со всеми', effects: { happiness: +30, relations: +20 }, log: 'Помирился с теми, с кем был в ссоре' },
+      { text: 'Устроить пир напоследок', effects: { money: -50000, happiness: +40, relations: +15 }, log: 'Устроил легендарный прощальный пир', requires: g => g.money >= 50000 }
+    ]
+  },
+  {
+    id: 'final_journey', minAge: 70, maxAge: 90,
+    condition: g => g.visitedCities.length >= CITIES.length - 1,
+    title: 'Последнее путешествие',
+    text: () => 'Старость подкрадывается. Хочется ещё раз увидеть Велмору.',
+    choices: [
+      { text: 'Объехать всё королевство', effects: { money: -30000, happiness: +30, health: -10 }, log: 'Совершил прощальное путешествие', requires: g => g.money >= 30000 },
+      { text: 'Поехать в родной город', effects: { happiness: +20, money: -5000 }, log: 'Вернулся в родной город' },
+      { text: 'Остаться дома', effects: { happiness: +5 }, log: 'Доживал спокойно дома' }
+    ]
+  },
+  {
+    id: 'winter_hardship', minAge: 10, maxAge: 90,
+    condition: g => g.season === 3 && g.health < 50 && Math.random() < 0.4,
+    title: 'Суровая зима',
+    text: () => 'Зима в Велморе выдалась лютая. Холода терзают слабое здоровье.',
+    choices: [
+      { text: 'Купить дорогих дров и зелий', effects: { money: -8000, health: +10 }, log: 'Пережил зиму с комфортом', requires: g => g.money >= 8000 },
+      { text: 'Перетерпеть', effects: { health: -10, happiness: -5 }, log: 'Тяжело пережил зиму' },
+      { text: 'Уехать к родственникам', effects: { money: -3000, happiness: +5 }, log: 'Пережил зиму у родни' }
+    ]
+  },
+  {
+    id: 'summer_festival', minAge: 8, maxAge: 80,
+    condition: g => g.season === 1 && Math.random() < 0.4,
+    title: 'Летний фестиваль',
+    text: () => 'В городе праздник Летнего Солнцестояния. Танцы, магические фейерверки, угощения.',
+    choices: [
+      { text: 'Танцевать всю ночь', effects: { happiness: +20, relations: +10, health: -3 }, log: 'Гулял на фестивале' },
+      { text: 'Участвовать в магическом конкурсе', effects: 'random', randomChoice: [
+        { chance: 0.5, effects: { reputation: +15, money: +10000 }, log: 'Выиграл магический конкурс' },
+        { chance: 0.5, effects: { happiness: +5 }, log: 'Не выиграл, но получил удовольствие' }
+      ], requires: g => g.magic > 30 },
+      { text: 'Пропустить', effects: { happiness: -3 }, log: 'Пропустил летний фестиваль' }
+    ]
+  },
+  {
+    id: 'autumn_harvest', minAge: 8, maxAge: 80,
+    condition: g => g.season === 2 && (g.city === 'Деревня Тихих Камней' || g.family === 'Фермеры') && Math.random() < 0.4,
+    title: 'Осенний урожай',
+    text: () => 'Время сбора урожая. Все на полях.',
+    choices: [
+      { text: 'Помогать на полях', effects: { health: +5, money: +5000, relations: +5 }, log: 'Помог на сборе урожая' },
+      { text: 'Организовать пир урожая', effects: { money: -10000, happiness: +20, relations: +15 }, log: 'Устроил пир урожая', requires: g => g.money >= 10000 },
+      { text: 'Уехать в город от пыли', effects: { money: -2000 }, log: 'Сбежал от полевых работ' }
+    ]
+  },
+  {
+    id: 'spring_renewal', minAge: 5, maxAge: 90,
+    condition: g => g.season === 0 && Math.random() < 0.3,
+    title: 'Весеннее обновление',
+    text: () => 'Весна пришла в Велмору. Цветение, тёплый ветер, всё оживает.',
+    choices: [
+      { text: 'Заняться садом', effects: { happiness: +10, health: +5 }, log: 'Развёл цветущий сад' },
+      { text: 'Поехать на прогулку', effects: { happiness: +8, mind: +3 }, log: 'Весенняя прогулка' },
+      { text: 'Начать новое дело', effects: { mind: +5, control: +3 }, log: 'Весной начал новое дело' }
+    ]
+  }
+];
+
+/* ==========================================================
+   ДЕЙСТВИЯ
+   ========================================================== */
+
+const ACTIONS = [
+  { id: 'study', icon: '📚', label: 'Учиться', desc: '+Ум',
+    available: g => g.age >= 7,
+    apply: g => { const gain = 3 + Math.floor(Math.random()*4); g.mind = clamp(g.mind+gain,0,100); toast(`📚 +${gain} Ум`); }
+  },
+  { id: 'exercise', icon: '💪', label: 'Тренироваться', desc: '+Здоровье',
+    available: g => g.age >= 7,
+    apply: g => { const gain = 3 + Math.floor(Math.random()*4); g.health = clamp(g.health+gain,0,100); toast(`💪 +${gain} Здоровье`); }
+  },
+  { id: 'socialize', icon: '🍻', label: 'Общаться', desc: '+Отношения',
+    available: g => g.age >= 7,
+    apply: g => {
+      g.relations = clamp(g.relations+3,0,100);
+      g.happiness = clamp(g.happiness+3,0,100);
+      toast('🍻 +3 Отношения, +3 Счастье');
+      if (Math.random() < 0.3 && g.age >= 12) {
+        const npc = addNPC('friend');
+        toast(`🤝 Познакомился с ${npc.name}`);
+      }
+    }
+  },
+  { id: 'train_magic', icon: '✨', label: 'Тренировать магию', desc: '+Контроль',
+    available: g => g.magic > 0 && g.age >= 7,
+    apply: g => {
+      const gain = 3 + Math.floor(Math.random()*5);
+      g.control = clamp(g.control+gain,0,100);
+      if (g.control > 50 && Math.random() < 0.3) {
+        g.magic = clamp(g.magic+2,0,100);
+        toast(`✨ +${gain} Контроль, +2 Магия`);
+      } else toast(`✨ +${gain} Контроль`);
+      if (Math.random() < 0.25) tryLearnSpell();
+    }
+  },
+  { id: 'work', icon: '💼', label: 'Работать', desc: '+Деньги',
+    available: g => g.age >= 14,
+    apply: g => {
+      let gain = 2000 + Math.floor(Math.random()*3000);
+      if (g.inGuild && !g.isDarkGuild) gain += g.sClass ? 30000 : 5000;
+      if (g.isDarkGuild) gain += 15000;
+      if (g.flags.business_owner) gain += 5000;
+      if (g.flags.university && g.age > 22) gain += 3000;
+      if (g.profession === 'smith') gain += 4000;
+      if (g.profession === 'trader') gain += 6000;
+      if (g.profession === 'fisher') gain += 2000;
+      if (g.profession === 'cook') gain += 3000;
+      if (g.profession === 'mercenary') gain += 8000;
+      g.money += gain;
+      toast(`💼 +${gain.toLocaleString()} К`);
+    }
+  },
+  { id: 'rest', icon: '🌿', label: 'Отдыхать', desc: '+Счастье',
+    available: () => true,
+    apply: g => { const gain = 4 + Math.floor(Math.random()*4); g.happiness = clamp(g.happiness+gain,0,100); toast(`🌿 +${gain} Счастье`); }
+  },
+  { id: 'heal', icon: '🩺', label: 'Лечиться', desc: '−5000 К, +Здоровье',
+    available: g => g.money >= 5000,
+    apply: g => { g.money -= 5000; const gain = 8 + Math.floor(Math.random()*8); g.health = clamp(g.health+gain,0,100); toast(`🩺 +${gain} Здоровье`); }
+  },
+  { id: 'cure_disease', icon: '💊', label: 'Лечить болезнь', desc: 'От текущей болезни',
+    available: g => !!g.disease && g.money >= g.disease.cureCost,
+    apply: g => {
+      const d = g.disease;
+      g.money -= d.cureCost;
+      if (Math.random() < d.cureChance) {
+        toast(`💊 Вылечился от: ${d.name}`, 'achievement');
+        addLog(`Излечился от ${d.name}`);
+        if (d.severity >= 2) unlockAchievement('plague_survivor');
+        g.disease = null;
+      } else {
+        toast(`💊 Лечение не сработало. Попробуй ещё.`, 'danger');
+        addLog(`Лечение ${d.name} не сработало`);
+      }
+    }
+  },
+  { id: 'guild_mission', icon: '⚔️', label: 'Задание гильдии', desc: '+Деньги, +Репутация',
+    available: g => g.inGuild && !g.isDarkGuild && g.age >= 18,
+    apply: g => {
+      const success = Math.random() < (0.5 + (g.magic+g.control)/400);
+      if (success) {
+        const money = (g.sClass ? 30000 : 8000) + Math.floor(Math.random()*10000);
+        const rep = 5 + Math.floor(Math.random()*10);
+        g.money += money; g.reputation += rep;
+        toast(`⚔️ Задание выполнено! +${money.toLocaleString()} К, +${rep} Репутация`);
+      } else {
+        const dmg = 10 + Math.floor(Math.random()*15);
+        g.health = clamp(g.health-dmg,0,100);
+        toast(`⚔️ Задание провалено! −${dmg} Здоровье`, 'danger');
+      }
+    }
+  },
+  { id: 'travel', icon: '🗺️', label: 'Путешествовать', desc: 'Посетить город',
+    available: g => g.age >= 16 && g.money >= 3000 && g.visitedCities.length < CITIES.length,
+    apply: g => {
+      g.money -= 3000;
+      const unvisited = CITIES.filter(c => !g.visitedCities.includes(c));
+      const city = unvisited[Math.floor(Math.random()*unvisited.length)];
+      g.visitedCities.push(city);
+      g.happiness = clamp(g.happiness+8,0,100);
+      g.mind = clamp(g.mind+2,0,100);
+      toast(`🗺️ Побывал в: ${city}`);
+      addLog(`Посетил ${city}`);
+    }
+  }
+];
+
+/* ==========================================================
+   МИНИ-СОБЫТИЯ (включая сезонные)
+   ========================================================== */
+
+const MINI_EVENTS = [
+  { weight: 1, p: () => true, fn: g => {
+    const dr = 1000 + Math.floor(Math.random() * 3000);
+    g.money += dr; toast(`💰 Нашёл монеты: +${dr} К`); addLog(`Нашёл монеты: +${dr} К`);
+  }},
+  { weight: 1, p: () => true, fn: g => {
+    g.happiness = clamp(g.happiness + 3, 0, 100); toast('🌅 Прекрасный день: +3 Счастье');
+  }},
+  { weight: 1, p: g => g.age > 10, fn: g => {
+    const loss = 2000 + Math.floor(Math.random() * 5000);
+    g.money = Math.max(0, g.money - loss); toast(`💸 Карманник украл: −${loss} К`, 'danger'); addLog(`Карманник украл ${loss} К`);
+  }},
+  { weight: 1, p: () => true, fn: g => {
+    g.health = clamp(g.health - 3, 0, 100); toast('🤒 Простудился: −3 Здоровье');
+  }},
+  { weight: 1, p: g => g.magic > 30, fn: () => { tryLearnSpell(); }},
+  { weight: 1, p: g => g.age > 14, fn: g => {
+    const npc = addNPC('friend');
+    toast(`🤝 Подружился с ${npc.name}`); addLog(`Подружился с ${npc.name}`);
+    g.relations = clamp(g.relations + 5, 0, 100);
+  }},
+  { weight: 1, p: g => g.age > 15 && Object.keys(g.npcs).length > 0, fn: g => {
+    const ids = Object.keys(g.npcs);
+    const id = ids[Math.floor(Math.random() * ids.length)];
+    const npc = g.npcs[id];
+    adjustNPCBond(id, 10);
+    toast(`💬 Тепло пообщался с ${npc.name}`);
+  }},
+  { weight: 1, p: () => true, fn: g => {
+    g.mind = clamp(g.mind + 2, 0, 100); toast('📖 Прочитал интересную книгу: +2 Ум');
+  }},
+  { weight: 1, p: g => g.inGuild && !g.isDarkGuild, fn: g => {
+    g.reputation += 5; toast('🏛️ Гильдия похвалила: +5 Репутация');
+  }},
+  { weight: 1, p: g => g.magic > 0, fn: g => {
+    g.control = clamp(g.control + 2, 0, 100); toast('✨ Лёгкая магическая тренировка: +2 Контроль');
+  }},
+  // Сезонные мини-события
+  { weight: 1, p: g => g.season === 0, fn: g => {
+    g.happiness = clamp(g.happiness + 5, 0, 100); toast('🌸 Весеннее настроение: +5 Счастье');
+  }},
+  { weight: 1, p: g => g.season === 1, fn: g => {
+    g.health = clamp(g.health + 3, 0, 100); toast('☀️ Летний загар: +3 Здоровье');
+  }},
+  { weight: 1, p: g => g.season === 2, fn: g => {
+    g.mind = clamp(g.mind + 4, 0, 100); toast('🍂 Осенние раздумья: +4 Ум');
+  }},
+  { weight: 1, p: g => g.season === 3 && !g.disease, fn: g => {
+    if (Math.random() < 0.3) {
+      catchDisease('cold');
+    } else {
+      g.control = clamp(g.control + 3, 0, 100); toast('❄️ Закалка зимой: +3 Контроль');
+    }
+  }}
+];
+
+function fireMiniEvent() {
+  const valid = MINI_EVENTS.filter(e => e.p(game));
+  if (valid.length === 0) return;
+  if (Math.random() > 0.45) return;
+  const total = valid.reduce((s, e) => s + e.weight, 0);
+  let r = Math.random() * total;
+  for (const e of valid) {
+    r -= e.weight;
+    if (r <= 0) { e.fn(game); return; }
+  }
+}
+
+/* ==========================================================
+   УТИЛИТЫ И СОСТОЯНИЕ
+   ========================================================== */
+
+let game = {};
+let currentAppearance = { hair: 0, eyes: 0, avatar: 0 };
+let currentBattle = null;
+let pendingEvent = null;
+
+function clamp(val, min, max) { return Math.max(min, Math.min(max, val)); }
+
+function toast(text, type = '') {
+  const area = document.getElementById('toast-area');
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = text;
+  area.appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+function addLog(text) { game.log.push(`[${game.age} лет] ${text}`); }
+
+function unlockAchievement(id) {
+  if (game.achievements.includes(id)) return;
+  game.achievements.push(id);
+  const ach = ACHIEVEMENTS[id];
+  toast(`🏆 ${ach.name}: ${ach.desc}`, 'achievement');
+}
+
+function randomName(gender) {
+  return gender === 'Ж'
+    ? NAMES_F[Math.floor(Math.random() * NAMES_F.length)]
+    : NAMES_M[Math.floor(Math.random() * NAMES_M.length)];
+}
+
+function addNPC(type, customName) {
+  const id = 'npc_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+  const gender = Math.random() < 0.5 ? 'Ж' : 'М';
+  const name = customName || randomName(gender);
+  const bondMap = { friend: 50, rival: -10, enemy: -30, mentor: 70 };
+  game.npcs[id] = {
+    name, type, gender,
+    bond: bondMap[type] || 0,
+    metAge: game.age,
+    lastInteractionAge: game.age
+  };
+  return { id, name };
+}
+
+function adjustNPCBond(id, delta) {
+  if (game.npcs[id]) {
+    game.npcs[id].bond = clamp(game.npcs[id].bond + delta, -100, 100);
+    game.npcs[id].lastInteractionAge = game.age;
+  }
+}
+
+function addCanonFriend(id) {
+  if (!game.canonFriends[id]) {
+    game.canonFriends[id] = { ...CANON_CHARS[id], bond: 50 };
+    toast(`🤝 Подружился с: ${CANON_CHARS[id].name}`);
+  }
+}
+
+function hasHighBondCanon(g) {
+  return Object.values(g.canonFriends || {}).some(c => c.bond >= 75);
+}
+
+function topBondCanonId(g) {
+  let best = null, bestBond = -100;
+  for (const id of Object.keys(g.canonFriends || {})) {
+    if (g.canonFriends[id].bond > bestBond) { bestBond = g.canonFriends[id].bond; best = id; }
+  }
+  return best;
+}
+
+function getSpellPool() {
+  const map = {
+    'Огонь': 'fire', 'Лёд': 'ice', 'Молния': 'lightning',
+    'Вода': 'water', 'Ветер': 'wind', 'Земля': 'earth',
+    'Руны': 'runes', 'Призыв оружия': 'requip', 'Превращение': 'transform',
+    'Карты': 'cards', 'Зов Духов': 'spirits', 'Драконоборец': 'dragon'
+  };
+  const pool = [];
+  if (game.magicType) {
+    const k = map[game.magicType];
+    if (k && SPELLS[k]) pool.push(...SPELLS[k]);
+    if (game.magicType === 'Драконоборец') pool.push(...SPELLS.dragon);
+  }
+  if (game.secondMagicType) {
+    const k = map[game.secondMagicType];
+    if (k && SPELLS[k]) pool.push(...SPELLS[k]);
+  }
+  return pool;
+}
+
+function tryLearnSpell() {
+  const pool = getSpellPool();
+  const available = pool.filter(s =>
+    s.minPower <= game.magic &&
+    !game.spells.find(ls => ls.id === s.id)
+  );
+  if (available.length === 0) return false;
+  const spell = available[Math.floor(Math.random() * available.length)];
+  game.spells.push(spell);
+  toast(`📜 Выучено заклинание: ${spell.name}`, 'achievement');
+  addLog(`Выучил заклинание: ${spell.name}`);
+  return true;
+}
+
+function catchDisease(diseaseId) {
+  if (game.disease) return false;
+  const d = DISEASES.find(x => x.id === diseaseId);
+  if (!d) return false;
+  game.disease = { ...d, contractedAt: game.age };
+  addLog(`Заболел: ${d.name}`);
+  addFeed('disease', `🤒 <strong>Ты заболел: ${d.icon} ${d.name}</strong>. ${d.desc}`, {cls:'bad'});
+  toast(`🤒 Заболел: ${d.name}`, 'danger');
+  return true;
+}
+
+function diseaseTick() {
+  if (!game.disease) return;
+  const d = game.disease;
+  game.health = clamp(game.health - d.yearlyDamage, 0, 100);
+  if (d.extraEffect) d.extraEffect(game);
+  if (Math.random() < d.naturalCureChance) {
+    addLog(`Болезнь ${d.name} прошла сама`);
+    addFeed('cure', `✨ <strong>Болезнь ${d.name} прошла сама.</strong>`, {cls:'good'});
+    game.disease = null;
+  } else {
+    addFeed('disease-tick', `🤒 ${d.icon} ${d.name}: −${d.yearlyDamage} HP`, {cls:'bad'});
+  }
+}
+
+function tryEpidemic() {
+  if (game.disease) return;
+  if (Math.random() > 0.04) return;
+  const ep = EPIDEMICS[Math.floor(Math.random() * EPIDEMICS.length)];
+  if (ep.city && ep.city !== game.city) return;
+  addFeed('epidemic', `⚠️ <strong>Эпидемия!</strong> ${ep.message}`, {cls:'bad'});
+  if (Math.random() < 0.4) catchDisease(ep.diseaseId);
+}
+
+function npcYearlyUpdate() {
+  for (const id of Object.keys(game.npcs)) {
+    const npc = game.npcs[id];
+    const yearsSince = game.age - (npc.lastInteractionAge || npc.metAge);
+    if (yearsSince >= 2) {
+      const decay = npc.type === 'lover' || npc.type === 'apprentice' ? 2 : 3;
+      npc.bond = clamp(npc.bond - decay, -100, 100);
+    }
+  }
+  for (const id of Object.keys(game.canonFriends || {})) {
+    const c = game.canonFriends[id];
+    if (c.bond > 0 && Math.random() < 0.5) {
+      c.bond = clamp(c.bond - 1, -100, 100);
+    }
+  }
+}
+
+function checkAchievements() {
+  if (game.age >= 90) unlockAchievement('longevity');
+  if (game.money >= 500000) unlockAchievement('rich');
+  if (game.sClass) unlockAchievement('s_class');
+  if (game.children.length >= 2 && game.isMarried) unlockAchievement('family_man');
+  if (game.isGuildMaster) unlockAchievement('guild_master');
+  if (game.mind >= 90) unlockAchievement('scholar');
+  if (game.reputation >= 500) unlockAchievement('legend');
+  if (game.isDarkGuild) unlockAchievement('dark_lord');
+  if (game.children.length >= 1) unlockAchievement('parent');
+  if (game.magicType === 'Драконоборец') unlockAchievement('dragon_slayer');
+  if (game.yearsWithoutRelationship >= 30) unlockAchievement('hermit');
+  if (game.magic >= 100) unlockAchievement('archmage');
+  if (game.spells.length >= 5) unlockAchievement('spellmaster');
+  if (game.secondMagicType) unlockAchievement('dual_magic');
+  if (game.visitedCities.length >= CITIES.length) unlockAchievement('traveler');
+  if (game.canonFriends.rayden) unlockAchievement('rayden_friend');
+  if (game.canonFriends.selena) unlockAchievement('selena_friend');
+  if (game.tournamentWon) unlockAchievement('tournament_champion');
+  if (game.flags.defeated_morgan) unlockAchievement('saved_world');
+  if ((game.arenaTier || 0) >= 5) unlockAchievement('arena_champion');
+  if (game.spouseIsCanon) unlockAchievement('canon_lover');
+  if (game.age >= 4) unlockAchievement('four_seasons');
+}
+
+
+/* ==========================================================
+   СОЗДАНИЕ ПЕРСОНАЖА
+   ========================================================== */
+
+function rollCharacter() {
+  const isFemale = Math.random() < 0.5;
+  const name = isFemale
+    ? NAMES_F[Math.floor(Math.random() * NAMES_F.length)]
+    : NAMES_M[Math.floor(Math.random() * NAMES_M.length)];
+
+  const roll = Math.random();
+  let magicPotential, magicPower;
+  if (roll < 0.60) { magicPotential = 'Нет дара'; magicPower = 0; }
+  else if (roll < 0.90) { magicPotential = 'Средний'; magicPower = 30 + Math.floor(Math.random() * 20); }
+  else if (roll < 0.99) { magicPotential = 'Сильный'; magicPower = 55 + Math.floor(Math.random() * 20); }
+  else { magicPotential = 'Гениальный'; magicPower = 75 + Math.floor(Math.random() * 15); }
+
+  const magicType = magicPower > 0
+    ? MAGIC_TYPES[Math.floor(Math.random() * MAGIC_TYPES.length)]
+    : null;
+
+  currentAppearance = {
+    hair: Math.floor(Math.random() * HAIR_COLORS.length),
+    eyes: Math.floor(Math.random() * EYE_COLORS.length),
+    avatar: isFemale ? Math.floor(Math.random()*5)*2+1 : Math.floor(Math.random()*5)*2
+  };
+
+  return {
+    name, gender: isFemale ? 'Ж' : 'М',
+    appearance: { ...currentAppearance },
+    city: CITIES[Math.floor(Math.random() * CITIES.length)],
+    bornCity: null,
+    family: FAMILIES[Math.floor(Math.random() * FAMILIES.length)],
+    magicPotential, magicType,
+    secondMagicType: null,
+    spells: [],
+    age: 5,
+    season: 0,
+    health: 50 + Math.floor(Math.random() * 30),
+    mind: 30 + Math.floor(Math.random() * 30),
+    happiness: 60,
+    relations: 50,
+    magic: magicPower,
+    control: 0,
+    money: 0,
+    reputation: 0,
+    inGuild: null,
+    isDarkGuild: false,
+    isMarried: false,
+    spouseName: null,
+    spouseIsCanon: false,
+    canonLoverId: null,
+    children: [],
+    parents: { mother: 'жива', father: 'жив' },
+    sClass: false,
+    isGuildMaster: false,
+    flags: {},
+    achievements: [],
+    log: [],
+    yearsWithoutRelationship: 0,
+    crimes: 0,
+    npcs: {},
+    canonFriends: {},
+    visitedCities: [],
+    profession: null,
+    pathChoices: { hero: 0, villain: 0, ordinary: 0 },
+    tournamentWon: false,
+    disease: null,
+    arenaTier: 0
+  };
+}
+
+function rerollCharacter() {
+  game = rollCharacter();
+  game.bornCity = game.city;
+  game.visitedCities.push(game.city);
+  renderCharacterPreview();
+  renderAppearanceOptions();
+}
+
+function renderCharacterPreview() {
+  const c = game;
+  document.getElementById('character-preview').innerHTML = `
+    <div class="avatar-display">${AVATARS[c.appearance.avatar]}</div>
+    <div class="char-name">${c.name}</div>
+    <div class="char-detail">Пол: <strong>${c.gender === 'Ж' ? 'женский' : 'мужской'}</strong></div>
+    <div class="char-detail">Волосы: <strong>${HAIR_COLORS[c.appearance.hair]}</strong> · Глаза: <strong>${EYE_COLORS[c.appearance.eyes]}</strong></div>
+    <div class="char-detail">Город: <strong>${c.city}</strong></div>
+    <div class="char-detail">Семья: <strong>${c.family}</strong></div>
+    <div class="char-detail">Магический дар: <strong>${c.magicPotential}</strong></div>
+    ${c.magicType ? `<div class="char-detail">Тип магии: <strong>${c.magicType}</strong></div>` : ''}
+  `;
+}
+
+function renderAppearanceOptions() {
+  const section = document.getElementById('appearance-section');
+  section.innerHTML = `
+    <div style="text-align:center;color:var(--flame-bright);font-family:'Cinzel';letter-spacing:0.15em;margin-bottom:15px;">
+      ✦ ВНЕШНОСТЬ ✦
+    </div>
+    <div class="appearance-row">
+      <span class="appearance-label">Аватар:</span>
+      <div class="appearance-options" id="avatar-options"></div>
+    </div>
+    <div class="appearance-row">
+      <span class="appearance-label">Волосы:</span>
+      <div class="appearance-options" id="hair-options"></div>
+    </div>
+    <div class="appearance-row">
+      <span class="appearance-label">Глаза:</span>
+      <div class="appearance-options" id="eye-options"></div>
+    </div>
+  `;
+
+  const avatarOpts = document.getElementById('avatar-options');
+  AVATARS.forEach((emoji, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn ' + (currentAppearance.avatar === i ? 'active' : '');
+    btn.textContent = emoji;
+    btn.style.fontSize = '1.3em';
+    btn.style.padding = '4px 10px';
+    btn.onclick = () => { currentAppearance.avatar = i; game.appearance.avatar = i; renderCharacterPreview(); renderAppearanceOptions(); };
+    avatarOpts.appendChild(btn);
+  });
+
+  const hairOpts = document.getElementById('hair-options');
+  HAIR_COLORS.forEach((color, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn ' + (currentAppearance.hair === i ? 'active' : '');
+    btn.textContent = color;
+    btn.onclick = () => { currentAppearance.hair = i; game.appearance.hair = i; renderCharacterPreview(); renderAppearanceOptions(); };
+    hairOpts.appendChild(btn);
+  });
+
+  const eyeOpts = document.getElementById('eye-options');
+  EYE_COLORS.forEach((color, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn ' + (currentAppearance.eyes === i ? 'active' : '');
+    btn.textContent = color;
+    btn.onclick = () => { currentAppearance.eyes = i; game.appearance.eyes = i; renderCharacterPreview(); renderAppearanceOptions(); };
+    eyeOpts.appendChild(btn);
+  });
+}
+
+/* ==========================================================
+   ИГРОВОЙ ЦИКЛ
+   ========================================================== */
+
+function startGame() {
+  document.getElementById('screen-start').classList.remove('active');
+  document.getElementById('screen-game').classList.add('active');
+  document.getElementById('top-bar').style.display = 'none';
+  renderStats();
+  addFeed('birth', `Жизнь начинается. Ты родился${game.gender === 'Ж' ? 'ась' : ''} в городе <strong>${game.city}</strong>, семья: <strong>${game.family}</strong>.`, {cls: 'gold'});
+  triggerYearEvent();
+}
+
+function addFeed(type, text, opts = {}) {
+  const feed = document.getElementById('bitlife-feed');
+  const welcome = feed.querySelector('.feed-welcome');
+  if (welcome) welcome.remove();
+
+  const msg = document.createElement('div');
+  msg.className = 'feed-msg ' + (opts.cls || '');
+  if (type === 'year') {
+    msg.classList.add('year-marker');
+    msg.textContent = text;
+  } else {
+    msg.innerHTML = text;
+  }
+  feed.appendChild(msg);
+  setTimeout(() => { feed.scrollTop = feed.scrollHeight; }, 50);
+  return msg;
+}
+
+function ageUp() {
+  if (pendingEvent) { toast('Сначала прими решение по событию!', 'danger'); return; }
+  if (currentBattle) { toast('Сначала закончи бой!', 'danger'); return; }
+  advanceYear();
+}
+
+function triggerYearEvent() {
+  const eligible = EVENTS.filter(ev =>
+    game.age >= ev.minAge &&
+    game.age <= ev.maxAge &&
+    !game.flags[ev.id] &&
+    ev.condition(game)
+  );
+
+  if (eligible.length === 0) return;
+
+  const event = eligible[Math.floor(Math.random()*eligible.length)];
+  game.flags[event.id] = true;
+  pendingEvent = event;
+
+  const text = typeof event.text === 'function' ? event.text(game) : event.text;
+  const msg = addFeed('event', '', {cls: 'event'});
+  msg.innerHTML = `
+    <div class="event-head">📜 ${event.title}</div>
+    <div class="event-body">${text}</div>
+    <div class="event-choices"></div>
+  `;
+
+  const choicesEl = msg.querySelector('.event-choices');
+  event.choices.forEach(choice => {
+    if (choice.requires && !choice.requires(game)) return;
+    const btn = document.createElement('button');
+    btn.textContent = choice.text;
+    btn.onclick = () => applyChoice(event, choice, msg);
+    choicesEl.appendChild(btn);
+  });
+}
+
+function applyChoice(event, choice, msgEl) {
+  let effects = choice.effects;
+  let pathChoice = choice;
+  let outcomeLog = null;
+
+  if (effects === 'random' && choice.randomChoice) {
+    const r = Math.random();
+    let cumulative = 0;
+    for (const outcome of choice.randomChoice) {
+      cumulative += outcome.chance;
+      if (r <= cumulative) {
+        effects = outcome.effects;
+        pathChoice = outcome;
+        if (outcome.log) { addLog(outcome.log); outcomeLog = outcome.log; }
+        if (outcome.special) applySpecial(outcome.special);
+        if (outcome.flag) game.flags[outcome.flag] = true;
+        if (outcome.crime) game.crimes++;
+        break;
+      }
+    }
+  } else {
+    if (choice.log) { addLog(choice.log); outcomeLog = choice.log; }
+    if (choice.special) applySpecial(choice.special);
+    if (choice.flag) game.flags[choice.flag] = true;
+    if (choice.crime) game.crimes++;
+  }
+
+  if (pathChoice.heroPath) game.pathChoices.hero += pathChoice.heroPath;
+  if (pathChoice.villainPath) game.pathChoices.villain += pathChoice.villainPath;
+  if (pathChoice.ordinaryPath) game.pathChoices.ordinary += pathChoice.ordinaryPath;
+
+  const changes = [];
+  for (const [key, val] of Object.entries(effects)) {
+    if (typeof val !== 'number') continue;
+    if (key === 'money' || key === 'reputation') {
+      game[key] = (game[key] || 0) + val;
+    } else if (typeof game[key] === 'number') {
+      game[key] = clamp(game[key] + val, 0, 100);
+    }
+    changes.push({ stat: key, val });
+  }
+
+  const labels = {
+    health: 'Здоровье', mind: 'Ум', happiness: 'Счастье',
+    relations: 'Отношения', magic: 'Магия', control: 'Контроль',
+    money: 'К', reputation: 'Репутация'
+  };
+  const consHtml = changes.length === 0 ? '' : `
+    <div class="consequences">
+      <strong style="color:var(--flame-bright);">Последствия:</strong><br>
+      ${changes.map(c => {
+        const sign = c.val > 0 ? '+' : '';
+        return `<span class="consequence-item ${c.val > 0 ? 'positive' : 'negative'}">${labels[c.stat] || c.stat} ${sign}${c.val}</span>`;
+      }).join('')}
+    </div>
+  `;
+
+  if (msgEl) {
+    const choicesEl = msgEl.querySelector('.event-choices');
+    choicesEl.innerHTML = `
+      <div style="padding:8px 12px;background:rgba(255,107,26,0.1);border-radius:4px;color:var(--flame-bright);">
+        ▸ <em>${choice.text}</em>
+      </div>
+      ${outcomeLog ? `<div style="font-size:0.9em;color:var(--text-dim);margin-top:6px;font-style:italic;">${outcomeLog}</div>` : ''}
+      ${consHtml}
+    `;
+  }
+
+  pendingEvent = null;
+  renderStats();
+  checkAchievements();
+
+  const feed = document.getElementById('bitlife-feed');
+  setTimeout(() => { feed.scrollTop = feed.scrollHeight; }, 50);
+}
+
+function applySpecial(special) {
+  switch (special) {
+    case 'join_guild':
+      game.inGuild = LIGHT_GUILDS[Math.floor(Math.random()*LIGHT_GUILDS.length)];
+      toast(`Вступил в гильдию: ${game.inGuild}`);
+      break;
+    case 'join_burning_star':
+      game.inGuild = 'Пылающая Звезда';
+      toast('Принят в Пылающую Звезду!');
+      break;
+    case 'join_dark_guild':
+      game.inGuild = DARK_GUILDS[Math.floor(Math.random()*DARK_GUILDS.length)];
+      game.isDarkGuild = true;
+      toast(`Вступил в тёмную гильдию: ${game.inGuild}`, 'danger');
+      break;
+    case 'get_married': {
+      game.isMarried = true;
+      game.spouseName = randomName(game.gender === 'М' ? 'Ж' : 'М');
+      toast(`💍 Брак с ${game.spouseName}`);
+      break;
+    }
+    case 'have_child': {
+      const child = randomName(Math.random()<0.5 ? 'Ж' : 'М');
+      game.children.push(child);
+      toast(`👶 Родился ребёнок: ${child}`);
+      break;
+    }
+    case 'abandon_family':
+      game.isMarried = false; game.spouseName = null;
+      break;
+    case 'become_s_class':
+      game.sClass = true;
+      toast('⭐ Получил ранг S-класса!', 'achievement');
+      break;
+    case 'become_master':
+      game.isGuildMaster = true;
+      toast('👑 Стал мастером гильдии!', 'achievement');
+      break;
+    case 'become_dragon_slayer':
+      game.magicType = 'Драконоборец';
+      toast('🐉 Стал Драконоборцем!', 'achievement');
+      break;
+    case 'parent_died':
+      if (game.parents.mother === 'жива' && game.parents.father === 'жив') {
+        if (Math.random() < 0.5) game.parents.mother = 'умерла';
+        else game.parents.father = 'умер';
+      } else if (game.parents.mother === 'жива') game.parents.mother = 'умерла';
+      else game.parents.father = 'умер';
+      break;
+    case 'add_best_friend': {
+      const npc = addNPC('friend');
+      game.npcs[Object.keys(game.npcs).pop()].bond = 80;
+      toast(`💛 Лучший друг: ${npc.name}`);
+      break;
+    }
+    case 'add_lover': {
+      const npc = addNPC('friend');
+      const id = Object.keys(game.npcs).pop();
+      game.npcs[id].bond = 90;
+      game.npcs[id].type = 'lover';
+      toast(`💖 Любовь: ${npc.name}`);
+      break;
+    }
+    case 'add_apprentice': {
+      const npc = addNPC('mentor');
+      game.npcs[Object.keys(game.npcs).pop()].type = 'apprentice';
+      toast(`🎓 Ученик: ${npc.name}`);
+      break;
+    }
+    case 'meet_rayden_friend': addCanonFriend('rayden'); break;
+    case 'meet_selena_friend': addCanonFriend('selena'); break;
+    case 'meet_caleb_friend': addCanonFriend('caleb'); break;
+    case 'meet_adelina_friend': addCanonFriend('adelina'); break;
+    case 'meet_thor_friend': addCanonFriend('thor'); break;
+    case 'meet_silvian_friend': addCanonFriend('silvian'); break;
+    case 'meet_mira_friend': addCanonFriend('mira'); break;
+    case 'profession_smith': game.profession = 'smith'; break;
+    case 'profession_trader': game.profession = 'trader'; break;
+    case 'profession_fisher': game.profession = 'fisher'; break;
+    case 'profession_cook': game.profession = 'cook'; break;
+    case 'profession_mercenary': game.profession = 'mercenary'; break;
+    case 'travel_random': {
+      const unvisited = CITIES.filter(c => !game.visitedCities.includes(c));
+      if (unvisited.length) {
+        const c = unvisited[Math.floor(Math.random()*unvisited.length)];
+        game.visitedCities.push(c);
+        toast(`🗺️ Побывал в: ${c}`);
+      }
+      break;
+    }
+    case 'travel_next_city': {
+      const unvisited = CITIES.filter(c => !game.visitedCities.includes(c));
+      if (unvisited.length) {
+        const c = unvisited[Math.floor(Math.random()*unvisited.length)];
+        game.visitedCities.push(c);
+        toast(`🗺️ Новый город: ${c}`);
+      }
+      break;
+    }
+    case 'learn_second_magic': {
+      const available = MAGIC_TYPES.filter(t => t !== game.magicType);
+      game.secondMagicType = available[Math.floor(Math.random()*available.length)];
+      toast(`⚡ Второй тип магии: ${game.secondMagicType}`, 'achievement');
+      break;
+    }
+    case 'tournament_win':
+      game.tournamentWon = true;
+      break;
+    case 'catch_plague':
+      catchDisease('plague');
+      break;
+    case 'cure_disease':
+      game.disease = null;
+      toast('✨ Болезнь излечена!', 'achievement');
+      break;
+    case 'canon_lover_start': {
+      const id = topBondCanonId(game);
+      if (id) {
+        game.canonLoverId = id;
+        game.canonFriends[id].bond = clamp(game.canonFriends[id].bond + 20, -100, 100);
+        toast(`💞 Начали отношения с ${CANON_CHARS[id].name}`, 'achievement');
+      }
+      break;
+    }
+    case 'canon_marriage': {
+      const id = game.canonLoverId;
+      if (id) {
+        game.isMarried = true;
+        game.spouseName = CANON_CHARS[id].name;
+        game.spouseIsCanon = true;
+        unlockAchievement('canon_lover');
+        toast(`💍 Брак с легендой: ${CANON_CHARS[id].name}`, 'achievement');
+      }
+      break;
+    }
+  }
+}
+
+function advanceYear() {
+  game.age++;
+  game.season = (game.season + 1) % 4;
+
+  if (game.age > 60) game.health = clamp(game.health-2,0,100);
+  if (game.age > 75) game.health = clamp(game.health-3,0,100);
+  if (!game.isMarried && game.relations < 30) game.yearsWithoutRelationship++;
+
+  const s = SEASONS[game.season];
+  addFeed('year', `🎂 ${game.age} ЛЕТ · ${s.icon} ${s.name}`);
+
+  if (typeof game[s.bonusStat] === 'number') {
+    game[s.bonusStat] = clamp(game[s.bonusStat] + s.bonus, 0, 100);
+  }
+
+  diseaseTick();
+  tryEpidemic();
+  npcYearlyUpdate();
+  fireMiniEvent();
+  autoSave();
+
+  if (game.health <= 0 || game.age > 95) { endGame(); return; }
+  if (game.age > 70 && Math.random() < (game.age-70)*0.05) { endGame(); return; }
+
+  if (game.crimes >= 3 && Math.random() < 0.2) {
+    addLog('Совет Магов поймал тебя и отправил в тюрьму!');
+    addFeed('arrest', '⛓️ <strong>Совет Магов поймал тебя!</strong> Тюрьма, −30 HP, деньги пополам.', {cls:'bad'});
+    game.health = clamp(game.health-30,0,100);
+    game.money = Math.floor(game.money/2);
+    game.crimes = 0;
+    toast('⛓️ Арестован Советом Магов!', 'danger');
+  }
+
+  renderStats();
+  triggerYearEvent();
+  checkAchievements();
+}
+
+function renderStats() {
+  const avEl = document.getElementById('bitlife-avatar');
+  if (!avEl) return;
+  avEl.textContent = AVATARS[game.appearance.avatar];
+  document.getElementById('bitlife-charname').textContent = game.name;
+  document.getElementById('bitlife-age').textContent = `${game.age} лет`;
+  document.getElementById('bitlife-money').textContent = `${(game.money||0).toLocaleString()} К`;
+
+  const s = SEASONS[game.season || 0];
+  const seasonEl = document.getElementById('bitlife-season');
+  if (seasonEl) seasonEl.textContent = `${s.icon} ${s.name}`;
+
+  const diseaseEl = document.getElementById('bitlife-disease');
+  if (diseaseEl) {
+    if (game.disease) {
+      diseaseEl.style.display = '';
+      diseaseEl.textContent = `${game.disease.icon} ${game.disease.name}`;
+    } else {
+      diseaseEl.style.display = 'none';
+    }
+  }
+
+  const stats = [
+    { key:'health', label:'💪', class:'health' },
+    { key:'mind', label:'🧠', class:'mind' },
+    { key:'happiness', label:'😊', class:'happiness' },
+    { key:'relations', label:'❤️', class:'relations' }
+  ];
+  if (game.magic > 0) {
+    stats.push({ key:'magic', label:'✨', class:'magic' });
+    stats.push({ key:'control', label:'🎯', class:'control' });
+  }
+
+  document.getElementById('bitlife-stats').innerHTML = stats.map(s => `
+    <div class="bitlife-stat">
+      <div class="bitlife-stat-label">
+        <span>${s.label}</span>
+        <span class="val">${game[s.key]}</span>
+      </div>
+      <div class="bitlife-stat-bar">
+        <div class="stat-fill ${s.class}" style="width:${Math.min(100,game[s.key])}%"></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+
+/* ==========================================================
+   ВКЛАДКИ
+   ========================================================== */
+
+function openTab(tab) {
+  switch (tab) {
+    case 'activities': showActivitiesTab(); break;
+    case 'guild': showGuildTab(); break;
+    case 'relationships': showRelationshipsTab(); break;
+    case 'menu': showMenuTab(); break;
+  }
+}
+
+function tabModal(title, html) {
+  const body = document.getElementById('modal-body');
+  body.innerHTML = `
+    <h3 style="font-family:'Cinzel';color:var(--flame-bright);margin-bottom:15px;letter-spacing:0.15em;">${title}</h3>
+    ${html}
+  `;
+  document.getElementById('modal').classList.add('active');
+}
+
+function showActivitiesTab() {
+  let html = '<p style="color:var(--text-dim);font-style:italic;margin-bottom:12px;font-size:0.9em;">Действия применяются сразу. Можно делать несколько в один год.</p>';
+  html += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;">';
+  ACTIONS.forEach((action, i) => {
+    if (!action.available(game)) return;
+    html += `
+      <button class="action-btn" onclick="doAction(${i})" style="position:relative;">
+        <span class="icon">${action.icon}</span>
+        <span class="label">${action.label}</span>
+        <span class="desc">${action.desc}</span>
+      </button>
+    `;
+  });
+  html += '</div>';
+  tabModal('🎯 Действия', html);
+}
+
+function doAction(idx) {
+  const action = ACTIONS[idx];
+  if (!action || !action.available(game)) return;
+  action.apply(game);
+  addFeed('action', `${action.icon} <strong>${action.label}</strong>`, {cls:'good'});
+  renderStats();
+  closeModal();
+}
+
+function showGuildTab() {
+  let html = '';
+  if (!game.inGuild) {
+    html = '<p style="color:var(--text-dim);font-style:italic;">Ты не состоишь в гильдии. Гильдия появится через события (например, развилка в 18 лет).</p>';
+    html += '<div style="margin-top:15px;display:grid;grid-template-columns:1fr;gap:8px;"><button onclick="closeModal();showArena()" style="padding:14px 10px;font-size:0.85em;">🏟️ Арена тренировок</button></div>';
+  } else {
+    const r = getCurrentRank();
+    html = `
+      <div class="stats-block" style="text-align:center;">
+        <div style="font-size:1.2em;color:var(--flame-bright);font-family:'Cinzel';">${game.inGuild}</div>
+        <div style="font-size:2em;margin:5px 0;">${r.icon}</div>
+        <div style="color:var(--gold);">${r.name}</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
+        <button onclick="closeModal();showQuestBoard()" style="padding:14px 10px;font-size:0.85em;">📋 Доска заданий</button>
+        <button onclick="closeModal();showRankInfo()" style="padding:14px 10px;font-size:0.85em;">🏅 Ранг</button>
+        <button onclick="closeModal();showArena()" style="padding:14px 10px;font-size:0.85em;">🏟️ Арена</button>
+        <button onclick="closeModal();showSpells()" style="padding:14px 10px;font-size:0.85em;">✨ Магия</button>
+      </div>
+    `;
+  }
+  tabModal('⚔️ Гильдия', html);
+}
+
+function showRelationshipsTab() {
+  const html = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button onclick="closeModal();showFamily()" style="padding:14px 10px;font-size:0.85em;">👪 Семья</button>
+      <button onclick="closeModal();showNPCs()" style="padding:14px 10px;font-size:0.85em;">👥 Связи</button>
+      <button onclick="closeModal();showDatingHub()" style="padding:14px 10px;font-size:0.85em;grid-column:1/-1;">💞 Свидания и флирт</button>
+    </div>
+  `;
+  tabModal('👥 Отношения', html);
+}
+
+function showMenuTab() {
+  const html = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button onclick="closeModal();showLog()" style="padding:14px 10px;font-size:0.85em;">📜 Хроника</button>
+      <button onclick="closeModal();showAchievements()" style="padding:14px 10px;font-size:0.85em;">🏆 Достижения</button>
+      <button onclick="closeModal();saveGame()" style="padding:14px 10px;font-size:0.85em;">💾 Сохранить</button>
+      <button onclick="closeModal();showWorldInfo()" style="padding:14px 10px;font-size:0.85em;">📖 О мире</button>
+      <button onclick="closeModal();showLifetimeStats()" style="padding:14px 10px;font-size:0.85em;grid-column:1/-1;">📊 Статистика жизней</button>
+      <button class="danger" onclick="closeModal();confirmRestart()" style="padding:14px 10px;font-size:0.85em;grid-column:1/-1;">⟲ Начать заново</button>
+    </div>
+  `;
+  tabModal('⚙️ Меню', html);
+}
+
+/* ==========================================================
+   СВИДАНИЯ И ФЛИРТ
+   ========================================================== */
+
+function showDatingHub() {
+  const npcs = Object.entries(game.npcs).filter(([id, n]) => n.bond > -50);
+  const canon = Object.entries(game.canonFriends || {});
+
+  let html = `<p style="color:var(--text-dim);font-style:italic;margin-bottom:12px;font-size:0.9em;">Развивай отношения, флиртуй или назначай свидания. Влияет на связь (Bond).</p>`;
+
+  if (game.age < 14) {
+    html += '<p style="color:#ffa898;font-style:italic;">Тебе ещё рано для свиданий. Подрасти.</p>';
+    tabModal('💞 Свидания и флирт', html);
+    return;
+  }
+
+  if (canon.length > 0) {
+    html += `<h4 style="color:var(--flame-bright);font-family:'Cinzel';margin:10px 0 6px;">Легенды Велморы:</h4>`;
+    canon.forEach(([id, c]) => {
+      const isLover = game.canonLoverId === id;
+      const isMarried = game.isMarried && game.spouseName === CANON_CHARS[id].name;
+      html += `
+        <div class="npc-card">
+          <div class="npc-head">
+            <div>
+              <strong style="color:var(--flame-bright);">${c.name}</strong>
+              ${isMarried ? '<span style="color:var(--gold);font-size:0.8em;">💍 супруг</span>' : isLover ? '<span style="color:#be5a9b;font-size:0.8em;">💞 отношения</span>' : ''}
+            </div>
+            <span class="bond" style="color:var(--gold);">${c.bond}</span>
+          </div>
+          <div style="font-size:0.85em;color:var(--text-dim);">${c.traits}</div>
+          ${isMarried ? '' : `
+          <div class="npc-actions">
+            <button onclick="canonInteract('${id}','talk')">💬 Поговорить</button>
+            <button onclick="canonInteract('${id}','gift')" ${game.money < 2000 ? 'disabled' : ''}>🎁 Подарок (2000К)</button>
+            <button onclick="canonInteract('${id}','flirt')" ${c.bond < 40 ? 'disabled' : ''}>💘 Флирт</button>
+            <button onclick="canonInteract('${id}','date')" ${c.bond < 60 || game.money < 5000 ? 'disabled' : ''}>🌹 Свидание (5000К)</button>
+          </div>
+          `}
+        </div>
+      `;
+    });
+  }
+
+  if (npcs.length > 0) {
+    html += `<h4 style="color:var(--flame-bright);font-family:'Cinzel';margin:15px 0 6px;">Твои знакомые:</h4>`;
+    npcs.forEach(([id, npc]) => {
+      const isLover = npc.type === 'lover';
+      html += `
+        <div class="npc-card">
+          <div class="npc-head">
+            <div>
+              <strong style="color:var(--flame-bright);">${npc.name}</strong>
+              <small style="color:var(--text-dim);">(${npcTypeName(npc.type)})</small>
+              ${isLover ? '<span style="color:#be5a9b;font-size:0.8em;">💞</span>' : ''}
+            </div>
+            <span class="bond" style="color:var(--gold);">${npc.bond}</span>
+          </div>
+          <div class="npc-actions">
+            <button onclick="npcInteract('${id}','talk')">💬 Поговорить</button>
+            <button onclick="npcInteract('${id}','gift')" ${game.money < 1000 ? 'disabled' : ''}>🎁 Подарок (1000К)</button>
+            <button onclick="npcInteract('${id}','flirt')" ${npc.bond < 30 ? 'disabled' : ''}>💘 Флирт</button>
+            <button onclick="npcInteract('${id}','date')" ${npc.bond < 50 || game.money < 3000 ? 'disabled' : ''}>🌹 Свидание (3000К)</button>
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  if (canon.length === 0 && npcs.length === 0) {
+    html += '<p style="color:var(--text-dim);font-style:italic;">У тебя ещё нет знакомых. Используй действие "Общаться" или жди событий.</p>';
+  }
+
+  tabModal('💞 Свидания и флирт', html);
+}
+
+function npcTypeName(t) {
+  return { friend:'Друг', rival:'Соперник', enemy:'Враг', mentor:'Наставник', lover:'Возлюбл.', apprentice:'Ученик' }[t] || t;
+}
+
+function npcInteract(id, type) {
+  const npc = game.npcs[id];
+  if (!npc) return;
+  switch (type) {
+    case 'talk':
+      adjustNPCBond(id, 4);
+      game.happiness = clamp(game.happiness + 2, 0, 100);
+      toast(`💬 Поговорил с ${npc.name}: +4 связи`);
+      break;
+    case 'gift':
+      if (game.money < 1000) { toast('Мало денег', 'danger'); return; }
+      game.money -= 1000;
+      adjustNPCBond(id, 10);
+      toast(`🎁 Подарок ${npc.name}: +10 связи`);
+      break;
+    case 'flirt':
+      if (npc.bond < 30) { toast('Связь слишком слабая', 'danger'); return; }
+      adjustNPCBond(id, 8);
+      game.happiness = clamp(game.happiness + 5, 0, 100);
+      if (Math.random() < 0.4 && npc.type === 'friend') {
+        npc.type = 'lover';
+        toast(`💞 ${npc.name} ответил${npc.gender==='Ж'?'а':''} взаимностью!`, 'achievement');
+      } else {
+        toast(`💘 Флирт с ${npc.name}: +8 связи`);
+      }
+      break;
+    case 'date':
+      if (npc.bond < 50 || game.money < 3000) return;
+      game.money -= 3000;
+      adjustNPCBond(id, 15);
+      game.happiness = clamp(game.happiness + 10, 0, 100);
+      toast(`🌹 Свидание с ${npc.name}: +15 связи`);
+      if (npc.type === 'friend' && Math.random() < 0.6) {
+        npc.type = 'lover';
+        toast(`💞 Теперь вы пара!`, 'achievement');
+      }
+      break;
+  }
+  showDatingHub();
+}
+
+function canonInteract(id, type) {
+  const c = game.canonFriends[id];
+  if (!c) return;
+  switch (type) {
+    case 'talk':
+      c.bond = clamp(c.bond + 3, -100, 100);
+      game.happiness = clamp(game.happiness + 2, 0, 100);
+      toast(`💬 Поговорил с ${c.name}: +3 связи`);
+      break;
+    case 'gift':
+      if (game.money < 2000) return;
+      game.money -= 2000;
+      c.bond = clamp(c.bond + 8, -100, 100);
+      toast(`🎁 Подарок ${c.name}: +8 связи`);
+      break;
+    case 'flirt':
+      if (c.bond < 40) return;
+      c.bond = clamp(c.bond + 6, -100, 100);
+      game.happiness = clamp(game.happiness + 4, 0, 100);
+      toast(`💘 Флирт с ${c.name}: +6 связи`);
+      break;
+    case 'date':
+      if (c.bond < 60 || game.money < 5000) return;
+      game.money -= 5000;
+      c.bond = clamp(c.bond + 12, -100, 100);
+      game.happiness = clamp(game.happiness + 12, 0, 100);
+      toast(`🌹 Свидание с ${c.name}: +12 связи`);
+      if (!game.canonLoverId && c.bond >= 75 && Math.random() < 0.5) {
+        game.canonLoverId = id;
+        toast(`💞 Между вами что-то большее!`, 'achievement');
+      }
+      break;
+  }
+  renderStats();
+  showDatingHub();
+}
+
+/* ==========================================================
+   АРЕНА
+   ========================================================== */
+
+function showArena() {
+  let html = `
+    <p style="color:var(--text-dim);font-style:italic;margin-bottom:10px;font-size:0.9em;">
+      Тренировочная арена. Бои безопасны: при поражении не умираешь, только теряешь HP до 1.
+    </p>
+    <div class="info-row"><span class="label">Пройдено ярусов</span><span class="value">${game.arenaTier || 0} / ${ARENA_TIERS.length}</span></div>
+  `;
+  ARENA_TIERS.forEach((tier, idx) => {
+    const completed = (game.arenaTier || 0) >= tier.id;
+    const isNext = (game.arenaTier || 0) === tier.id - 1;
+    const canFight = idx === 0 || (game.arenaTier || 0) >= tier.id - 1;
+    const locked = !canFight || game.magic < tier.reqMagic;
+    html += `
+      <div class="arena-tier ${locked && !completed ? 'locked' : ''}">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+          <div style="flex:1;">
+            <div class="tier-name">${tier.icon} Ярус ${tier.id}: ${tier.name}</div>
+            <div style="font-size:0.85em;color:var(--text-dim);margin:4px 0;">
+              ${tier.enemy.name} · HP ${tier.enemy.hp} · Атака ${tier.enemy.attack}${tier.enemy.magic ? ' · Магия '+tier.enemy.magic : ''}
+            </div>
+            <div style="font-size:0.8em;color:var(--gold);">Награда: ${tier.reward.toLocaleString()} К · Нужна магия: ${tier.reqMagic}+</div>
+            ${completed ? '<div style="font-size:0.8em;color:#b8e878;margin-top:4px;">✓ Пройден</div>' : ''}
+          </div>
+          <button ${locked ? 'disabled' : ''} onclick="startArenaFight(${tier.id})" style="padding:8px 14px;font-size:0.85em;flex-shrink:0;">
+            ${completed ? '↻ Реванш' : locked ? '🔒' : isNext ? '⚔️ Сразиться' : '⚔️'}
+          </button>
+        </div>
+      </div>
+    `;
+  });
+  tabModal('🏟️ Арена тренировок', html);
+}
+
+function startArenaFight(tierId) {
+  const tier = ARENA_TIERS.find(t => t.id === tierId);
+  if (!tier) return;
+  if (game.magic < tier.reqMagic) { toast('Магия слишком слабая', 'danger'); return; }
+  closeModal();
+  const quest = {
+    id: 'arena_' + tierId,
+    name: `Арена · ${tier.name}`,
+    icon: tier.icon,
+    reward: tier.reward,
+    repGain: 0,
+    enemy: tier.enemy,
+    isArena: true,
+    arenaTierId: tierId
+  };
+  startBattle(quest);
+}
+
+
+/* ==========================================================
+   БОЕВАЯ СИСТЕМА
+   ========================================================== */
+
+function startBattle(quest) {
+  const enemy = { ...quest.enemy, maxHp: quest.enemy.hp };
+  currentBattle = {
+    quest,
+    enemy,
+    playerHp: game.health,
+    playerMaxHp: 100,
+    playerMana: 50 + Math.floor(game.magic / 2),
+    playerMaxMana: 50 + Math.floor(game.magic / 2),
+    turn: 1,
+    log: []
+  };
+  renderBattle();
+}
+
+function renderBattle() {
+  const b = currentBattle;
+  const body = document.getElementById('modal-body');
+
+  const playerHpPct = (b.playerHp / b.playerMaxHp) * 100;
+  const enemyHpPct = (b.enemy.hp / b.enemy.maxHp) * 100;
+  const manaPct = (b.playerMana / b.playerMaxMana) * 100;
+
+  body.innerHTML = `
+    <h3 style="font-family:'Cinzel';color:var(--flame-bright);margin-bottom:10px;letter-spacing:0.15em;">⚔️ БОЙ</h3>
+    <div style="color:var(--text-dim);font-size:0.85em;margin-bottom:15px;">Ход ${b.turn} · ${b.quest.name}</div>
+
+    <div class="battle-side" style="background:rgba(0,0,0,0.3);padding:12px;border-radius:4px;border:1px solid var(--flame-deep);margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+        <strong style="color:var(--flame-bright);">${AVATARS[game.appearance.avatar]} ${game.name}</strong>
+        <span style="color:var(--gold);">HP: ${b.playerHp}/${b.playerMaxHp}</span>
+      </div>
+      <div class="stat-bar"><div class="stat-fill health" style="width:${playerHpPct}%"></div></div>
+      <div style="display:flex;justify-content:space-between;margin:6px 0 5px;">
+        <span style="color:var(--text-dim);font-size:0.85em;">✨ Мана</span>
+        <span style="color:var(--gold);font-size:0.85em;">${b.playerMana}/${b.playerMaxMana}</span>
+      </div>
+      <div class="stat-bar"><div class="stat-fill magic" style="width:${manaPct}%"></div></div>
+    </div>
+
+    <div style="text-align:center;color:var(--flame-bright);font-size:1.2em;margin:10px 0;">⚔ VS ⚔</div>
+
+    <div class="battle-side" style="background:rgba(0,0,0,0.3);padding:12px;border-radius:4px;border:1px solid var(--red);margin-bottom:15px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+        <strong style="color:#ffa898;">${b.quest.icon} ${b.enemy.name}</strong>
+        <span style="color:var(--gold);">HP: ${b.enemy.hp}/${b.enemy.maxHp}</span>
+      </div>
+      <div class="stat-bar"><div class="stat-fill health" style="width:${enemyHpPct}%"></div></div>
+      <div style="font-size:0.85em;color:var(--text-dim);margin-top:6px;">Атака: ${b.enemy.attack} · Магия: ${b.enemy.magic}</div>
+    </div>
+
+    <h4 style="color:var(--flame-bright);font-family:'Cinzel';margin-bottom:8px;">Выбери действие:</h4>
+    <div id="battle-actions" style="display:flex;flex-direction:column;gap:6px;"></div>
+
+    ${b.log.length > 0 ? `
+      <div style="margin-top:15px;padding:10px;background:rgba(0,0,0,0.3);border-radius:4px;max-height:120px;overflow-y:auto;">
+        ${b.log.slice(-5).map(l => `<div style="font-size:0.85em;color:var(--text-dim);margin:2px 0;">${l}</div>`).join('')}
+      </div>
+    ` : ''}
+  `;
+
+  const actionsEl = document.getElementById('battle-actions');
+
+  const basicAtk = document.createElement('button');
+  basicAtk.className = 'choice-btn';
+  const basicDmg = Math.floor(5 + game.health * 0.05 + Math.random() * 5);
+  basicAtk.innerHTML = `⚔️ Базовая атака <span style="color:var(--gold);float:right;">~${basicDmg} урона</span>`;
+  basicAtk.onclick = () => battleAttack('basic', basicDmg);
+  actionsEl.appendChild(basicAtk);
+
+  game.spells.forEach(spell => {
+    const cost = 10 + Math.floor(spell.minPower / 4);
+    const dmg = Math.floor(spell.minPower * 0.6 + game.magic * 0.3 + game.control * 0.2 + Math.random() * 10);
+    const canCast = b.playerMana >= cost;
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.disabled = !canCast;
+    btn.innerHTML = `
+      ✨ ${spell.name}
+      <span style="color:var(--gold);float:right;">~${dmg} урона · ${cost} маны</span>
+      <div style="font-size:0.8em;color:var(--text-dim);font-style:italic;">${spell.desc}</div>
+    `;
+    btn.onclick = () => battleSpell(spell, dmg, cost);
+    actionsEl.appendChild(btn);
+  });
+
+  const defend = document.createElement('button');
+  defend.className = 'choice-btn';
+  defend.innerHTML = `🛡️ Защититься <span style="color:var(--gold);float:right;">+15 маны · -50% урон</span>`;
+  defend.onclick = () => battleDefend();
+  actionsEl.appendChild(defend);
+
+  const flee = document.createElement('button');
+  flee.className = 'choice-btn';
+  flee.style.borderColor = 'var(--red)';
+  flee.innerHTML = `🏃 Сбежать <span style="color:#ffa898;float:right;">Провал, но безопасно</span>`;
+  flee.onclick = () => battleFlee();
+  actionsEl.appendChild(flee);
+
+  document.getElementById('modal').classList.add('active');
+}
+
+function battleAttack(type, dmg) {
+  const b = currentBattle;
+  b.enemy.hp = Math.max(0, b.enemy.hp - dmg);
+  b.log.push(`Ты атаковал и нанёс ${dmg} урона!`);
+  if (b.enemy.hp <= 0) { battleWin(); return; }
+  enemyTurn();
+}
+
+function battleSpell(spell, dmg, cost) {
+  const b = currentBattle;
+  if (b.playerMana < cost) return;
+  b.playerMana -= cost;
+  b.enemy.hp = Math.max(0, b.enemy.hp - dmg);
+  b.log.push(`✨ ${spell.name}! Урон ${dmg}, потрачено ${cost} маны.`);
+  if (b.enemy.hp <= 0) { battleWin(); return; }
+  enemyTurn();
+}
+
+function battleDefend() {
+  const b = currentBattle;
+  b.playerMana = Math.min(b.playerMaxMana, b.playerMana + 15);
+  b.defending = true;
+  b.log.push('🛡️ Ты встал в защитную стойку (+15 маны).');
+  enemyTurn();
+}
+
+function enemyTurn() {
+  const b = currentBattle;
+  const useMagic = b.enemy.magic > 0 && Math.random() < 0.4;
+  let dmg = useMagic
+    ? b.enemy.magic + Math.floor(Math.random() * 8)
+    : b.enemy.attack + Math.floor(Math.random() * 5);
+
+  if (b.defending) { dmg = Math.floor(dmg * 0.5); b.defending = false; }
+  dmg = Math.max(1, dmg - Math.floor(game.control * 0.15));
+
+  b.playerHp = Math.max(0, b.playerHp - dmg);
+  b.log.push(useMagic
+    ? `${b.enemy.name} применил магию! −${dmg} HP.`
+    : `${b.enemy.name} атаковал! −${dmg} HP.`);
+
+  b.turn++;
+  if (b.playerHp <= 0) { battleLose(); return; }
+  renderBattle();
+}
+
+function battleWin() {
+  const b = currentBattle;
+  const q = b.quest;
+  game.health = b.playerHp;
+  game.money += q.reward;
+  if (q.repGain) game.reputation += q.repGain;
+  if (Math.random() < 0.5) game.control = clamp(game.control + 2, 0, 100);
+
+  if (q.isArena) {
+    if ((game.arenaTier || 0) < q.arenaTierId) {
+      game.arenaTier = q.arenaTierId;
+      toast(`🏟️ Пройден ярус ${q.arenaTierId}!`, 'achievement');
+    }
+  }
+
+  const body = document.getElementById('modal-body');
+  body.innerHTML = `
+    <h3 style="font-family:'Cinzel';color:var(--gold);margin-bottom:15px;letter-spacing:0.15em;text-align:center;">🏆 ПОБЕДА!</h3>
+    <p style="text-align:center;color:var(--text-dim);font-style:italic;">Ты победил ${b.enemy.name}!</p>
+    <div class="stats-block" style="margin-top:15px;">
+      <div class="info-row"><span class="label">Награда</span><span class="value">+${q.reward.toLocaleString()} К</span></div>
+      ${q.repGain ? `<div class="info-row"><span class="label">Репутация</span><span class="value">+${q.repGain}</span></div>` : ''}
+      <div class="info-row"><span class="label">Здоровье</span><span class="value">${game.health}/100</span></div>
+    </div>
+    <div style="text-align:center;margin-top:20px;">
+      <button onclick="endBattleAdvance()">Продолжить →</button>
+    </div>
+  `;
+  addLog(`Победил в задании: ${q.name}`);
+  toast(`🏆 Победа! +${q.reward.toLocaleString()} К`, 'achievement');
+  checkAchievements();
+}
+
+function battleLose() {
+  const b = currentBattle;
+  const isArena = b.quest.isArena;
+  game.health = isArena ? Math.max(1, b.playerHp) : Math.max(0, b.playerHp);
+
+  const body = document.getElementById('modal-body');
+  body.innerHTML = `
+    <h3 style="font-family:'Cinzel';color:var(--red);margin-bottom:15px;letter-spacing:0.15em;text-align:center;">💀 ПОРАЖЕНИЕ</h3>
+    <p style="text-align:center;color:var(--text-dim);font-style:italic;">${b.enemy.name} оказался сильнее...</p>
+    <div class="stats-block" style="margin-top:15px;">
+      <div class="info-row"><span class="label">Здоровье</span><span class="value" style="color:#ffa898;">${game.health}/100</span></div>
+      ${!isArena ? '<div class="info-row"><span class="label">Репутация</span><span class="value" style="color:#ffa898;">−5</span></div>' : '<div class="info-row"><span class="label">Арена</span><span class="value">Безопасно — без штрафа</span></div>'}
+    </div>
+    <div style="text-align:center;margin-top:20px;">
+      <button onclick="endBattleAdvance()">Продолжить →</button>
+    </div>
+  `;
+  if (!isArena) game.reputation = Math.max(0, game.reputation - 5);
+  addLog(`Проиграл бой: ${b.quest.name}`);
+  toast(`💀 Поражение`, 'danger');
+}
+
+function battleFlee() {
+  const b = currentBattle;
+  const dmg = Math.floor(b.enemy.attack * 0.6);
+  const isArena = b.quest.isArena;
+  game.health = isArena ? Math.max(1, b.playerHp - dmg) : clamp(b.playerHp - dmg, 0, 100);
+  if (!isArena) game.reputation = Math.max(0, game.reputation - 3);
+
+  const body = document.getElementById('modal-body');
+  body.innerHTML = `
+    <h3 style="font-family:'Cinzel';color:var(--flame-bright);margin-bottom:15px;text-align:center;">🏃 Ты сбежал</h3>
+    <p style="text-align:center;color:var(--text-dim);font-style:italic;">Бой провален, но ты жив.</p>
+    <div class="stats-block" style="margin-top:15px;">
+      <div class="info-row"><span class="label">Урон при побеге</span><span class="value" style="color:#ffa898;">−${dmg} HP</span></div>
+      ${!isArena ? '<div class="info-row"><span class="label">Репутация</span><span class="value" style="color:#ffa898;">−3</span></div>' : ''}
+    </div>
+    <div style="text-align:center;margin-top:20px;">
+      <button onclick="endBattleAdvance()">Продолжить →</button>
+    </div>
+  `;
+  addLog(`Сбежал из боя: ${b.quest.name}`);
+}
+
+function endBattleAdvance() {
+  const wasArena = currentBattle && currentBattle.quest && currentBattle.quest.isArena;
+  currentBattle = null;
+  closeModal();
+  if (game.health <= 0) { endGame(); return; }
+  if (!wasArena) advanceYear();
+  else renderStats();
+}
+
+
+/* ==========================================================
+   ДОСКА ЗАДАНИЙ И РАНГИ
+   ========================================================== */
+
+function showRankInfo() {
+  const body = document.getElementById('modal-body');
+  if (!game.inGuild) {
+    body.innerHTML = `
+      <h3 style="font-family:'Cinzel';color:var(--flame-bright);margin-bottom:15px;letter-spacing:0.15em;">🏅 Ранг гильдии</h3>
+      <p style="color:var(--text-dim);font-style:italic;">Ты не состоишь в гильдии.</p>
+    `;
+    document.getElementById('modal').classList.add('active');
+    return;
+  }
+  if (game.isDarkGuild) {
+    body.innerHTML = `
+      <h3 style="font-family:'Cinzel';color:var(--flame-bright);margin-bottom:15px;letter-spacing:0.15em;">🏅 Ранг</h3>
+      <p style="color:var(--text-dim);font-style:italic;">В тёмных гильдиях рангов нет — только страх и сила.</p>
+    `;
+    document.getElementById('modal').classList.add('active');
+    return;
+  }
+
+  const current = getCurrentRank();
+  const currentIdx = game.sClass ? 6 : getCurrentRankIndex();
+  const nextRank = !game.sClass && currentIdx < GUILD_RANKS.length - 1 ? GUILD_RANKS[currentIdx + 1] : null;
+
+  body.innerHTML = `
+    <h3 style="font-family:'Cinzel';color:var(--flame-bright);margin-bottom:15px;letter-spacing:0.15em;">🏅 Ранг гильдии</h3>
+    <div class="stats-block" style="text-align:center;">
+      <div style="font-size:2.5em;margin-bottom:5px;">${current.icon}</div>
+      <div style="font-family:'Cinzel';font-size:1.4em;color:var(--flame-bright);">${current.name}</div>
+      <div style="color:var(--text-dim);font-size:0.9em;">Гильдия: ${game.inGuild}</div>
+    </div>
+    <h4 style="color:var(--flame-bright);font-family:'Cinzel';margin-top:15px;">Текущие показатели:</h4>
+    <div class="info-row"><span class="label">Репутация</span><span class="value">${game.reputation}</span></div>
+    <div class="info-row"><span class="label">Магия</span><span class="value">${game.magic}</span></div>
+    <div class="info-row"><span class="label">Контроль</span><span class="value">${game.control}</span></div>
+    ${nextRank ? `
+      <h4 style="color:var(--flame-bright);font-family:'Cinzel';margin-top:15px;">Следующий ранг: ${nextRank.icon} ${nextRank.name}</h4>
+      <div class="info-row"><span class="label">Репутация</span><span class="value" style="color:${game.reputation>=nextRank.reqRep?'#b8e878':'#ffa898'}">${game.reputation} / ${nextRank.reqRep}</span></div>
+      <div class="info-row"><span class="label">Магия</span><span class="value" style="color:${game.magic>=nextRank.reqMagic?'#b8e878':'#ffa898'}">${game.magic} / ${nextRank.reqMagic}</span></div>
+      <div class="info-row"><span class="label">Контроль</span><span class="value" style="color:${game.control>=nextRank.reqControl?'#b8e878':'#ffa898'}">${game.control} / ${nextRank.reqControl}</span></div>
+    ` : (game.sClass ? '<h4 style="color:var(--gold);font-family:\'Cinzel\';margin-top:15px;">⭐ Ты — Маг S-класса!</h4>' : '')}
+  `;
+  document.getElementById('modal').classList.add('active');
+}
+
+function showQuestBoard() {
+  const body = document.getElementById('modal-body');
+  if (!game.inGuild) {
+    body.innerHTML = `<h3 style="font-family:'Cinzel';color:var(--flame-bright);margin-bottom:15px;">📋 Доска заданий</h3><p style="color:var(--text-dim);font-style:italic;">Только члены гильдии могут брать задания.</p>`;
+    document.getElementById('modal').classList.add('active');
+    return;
+  }
+  if (game.isDarkGuild) {
+    body.innerHTML = `<h3 style="font-family:'Cinzel';color:var(--flame-bright);margin-bottom:15px;">📋 Доска заданий</h3><p style="color:var(--text-dim);font-style:italic;">Тёмные гильдии получают заказы лично.</p>`;
+    document.getElementById('modal').classList.add('active');
+    return;
+  }
+
+  const grouped = { D: [], C: [], B: [], A: [], S: [] };
+  QUEST_BOARD.forEach(q => grouped[q.rank].push(q));
+
+  let html = `
+    <h3 style="font-family:'Cinzel';color:var(--flame-bright);margin-bottom:5px;letter-spacing:0.15em;">📋 Доска заданий</h3>
+    <div style="color:var(--text-dim);font-size:0.85em;margin-bottom:15px;">Твой ранг: <strong style="color:var(--flame-bright);">${getCurrentRank().icon} ${getCurrentRank().name}</strong></div>
+  `;
+
+  ['D','C','B','A','S'].forEach(rank => {
+    html += `<h4 style="color:var(--flame-bright);font-family:'Cinzel';margin:15px 0 8px;letter-spacing:0.1em;">Ранг ${rank}</h4>`;
+    grouped[rank].forEach(q => {
+      const locked = !canTakeRankQuest(q.rank);
+      html += `
+        <div class="quest-card" style="${locked ? 'opacity:0.45;' : ''}">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+            <div style="flex:1;">
+              <div style="font-family:'Cinzel';color:var(--flame-bright);">${locked ? '🔒' : q.icon} [${q.rank}] ${q.name}</div>
+              <div style="font-size:0.85em;color:var(--text-dim);margin:4px 0;font-style:italic;">${q.desc}</div>
+              <div style="font-size:0.8em;color:var(--gold);">Награда: ${q.reward.toLocaleString()} К · Репутация +${q.repGain}${q.combat ? ` · ⚔️ Бой: ${q.enemy.name}` : ' · Без боя'}</div>
+              ${locked ? `<div style="font-size:0.8em;color:#ffa898;margin-top:4px;">Нужен ранг: ${q.rank}</div>` : ''}
+            </div>
+            <button ${locked ? 'disabled' : ''} onclick="takeQuest('${q.id}')" style="padding:8px 14px;font-size:0.85em;flex-shrink:0;">
+              ${locked ? '🔒' : 'Взять'}
+            </button>
+          </div>
+        </div>
+      `;
+    });
+  });
+
+  body.innerHTML = html;
+  document.getElementById('modal').classList.add('active');
+}
+
+function takeQuest(questId) {
+  const q = QUEST_BOARD.find(x => x.id === questId);
+  if (!q) return;
+  if (!canTakeRankQuest(q.rank)) { toast('Ранг слишком низкий!', 'danger'); return; }
+  closeModal();
+  if (q.combat) startBattle(q); else resolveSimpleQuest(q);
+}
+
+function resolveSimpleQuest(q) {
+  const success = Math.random() < q.success;
+  if (success) {
+    game.money += q.reward;
+    game.reputation += q.repGain;
+    toast(`✅ Задание выполнено! +${q.reward.toLocaleString()} К, +${q.repGain} Реп`);
+    addLog(`Выполнил задание: ${q.name}`);
+  } else {
+    game.health = clamp(game.health - q.failHealth, 0, 100);
+    toast(`❌ Задание провалено! −${q.failHealth} Здоровье`, 'danger');
+    addLog(`Провалил задание: ${q.name}`);
+  }
+  advanceYear();
+}
+
+/* ==========================================================
+   ОСТАЛЬНЫЕ МОДАЛЫ
+   ========================================================== */
+
+function showAchievements() {
+  const total = Object.keys(ACHIEVEMENTS).length;
+  const earned = game.achievements.length;
+  const body = document.getElementById('modal-body');
+  body.innerHTML = `
+    <h3 style="font-family:'Cinzel';color:var(--flame-bright);margin-bottom:15px;letter-spacing:0.15em;">🏆 Достижения (${earned}/${total})</h3>
+    <div class="achievements-grid">
+      ${Object.entries(ACHIEVEMENTS).map(([id, a]) => {
+        const has = game.achievements.includes(id);
+        return `<div class="achievement-badge" style="${has ? '' : 'opacity:0.3;'}">
+          <span class="ach-icon">${a.icon}</span>
+          <span class="ach-name">${a.name}</span>
+          <div style="font-size:0.75em;color:var(--text-dim);margin-top:4px;">${a.desc}</div>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+  document.getElementById('modal').classList.add('active');
+}
+
+function showFamily() {
+  const body = document.getElementById('modal-body');
+  body.innerHTML = `
+    <h3 style="font-family:'Cinzel';color:var(--flame-bright);margin-bottom:15px;">👪 Семья</h3>
+    <div class="family-member"><span class="relation">Мать</span><span class="name">${game.parents.mother}</span></div>
+    <div class="family-member"><span class="relation">Отец</span><span class="name">${game.parents.father}</span></div>
+    ${game.isMarried
+      ? `<div class="family-member"><span class="relation">${game.gender === 'Ж' ? 'Муж' : 'Жена'}</span><span class="name">${game.spouseName}${game.spouseIsCanon?' ⭐':''}</span></div>`
+      : '<div class="family-member"><span class="relation">Брак</span><span class="name">не в браке</span></div>'}
+    <div style="margin-top:15px;color:var(--flame-bright);font-family:'Cinzel';letter-spacing:0.1em;">Дети (${game.children.length}):</div>
+    ${game.children.length
+      ? game.children.map(c => `<div class="family-member"><span class="name">${c}</span></div>`).join('')
+      : '<div style="color:var(--text-dim);font-style:italic;">Детей нет</div>'}
+  `;
+  document.getElementById('modal').classList.add('active');
+}
+
+function showNPCs() {
+  const body = document.getElementById('modal-body');
+  const npcs = Object.values(game.npcs);
+  const canon = Object.entries(game.canonFriends);
+
+  body.innerHTML = `
+    <h3 style="font-family:'Cinzel';color:var(--flame-bright);margin-bottom:15px;">👥 Связи</h3>
+    <h4 style="color:var(--flame-bright);font-family:'Cinzel';margin:15px 0 8px;">Легенды Велморы:</h4>
+    ${canon.length === 0
+      ? '<div style="color:var(--text-dim);font-style:italic;">Не знаком с легендами Велморы</div>'
+      : canon.map(([id, c]) => `
+        <div class="npc-row">
+          <span class="relation">${c.name}</span>
+          <span class="bond">Связь: ${c.bond}</span>
+        </div>
+        <div style="font-size:0.85em;color:var(--text-dim);padding-left:10px;">${c.traits}</div>
+      `).join('')}
+    <h4 style="color:var(--flame-bright);font-family:'Cinzel';margin:20px 0 8px;">Знакомства (${npcs.length}):</h4>
+    ${npcs.length === 0
+      ? '<div style="color:var(--text-dim);font-style:italic;">Никого пока не встретил</div>'
+      : npcs.map(npc => `
+        <div class="npc-row">
+          <span class="relation">${npc.name} <small style="color:var(--text-dim);">(${npcTypeName(npc.type)})</small></span>
+          <span class="bond">${npc.bond}</span>
+        </div>
+      `).join('')}
+    <div style="margin-top:15px;text-align:center;">
+      <button onclick="closeModal();showDatingHub()">💞 Взаимодействия</button>
+    </div>
+  `;
+  document.getElementById('modal').classList.add('active');
+}
+
+function showSpells() {
+  const body = document.getElementById('modal-body');
+  body.innerHTML = `
+    <h3 style="font-family:'Cinzel';color:var(--flame-bright);margin-bottom:15px;">✨ Магия (${game.spells.length} заклинаний)</h3>
+    ${game.magicType ? `<div style="color:var(--text-dim);margin-bottom:10px;">Основной тип: <strong style="color:var(--flame-bright);">${game.magicType}</strong></div>` : ''}
+    ${game.secondMagicType ? `<div style="color:var(--text-dim);margin-bottom:10px;">Второй тип: <strong style="color:var(--flame-bright);">${game.secondMagicType}</strong></div>` : ''}
+    ${game.spells.length === 0
+      ? '<div style="color:var(--text-dim);font-style:italic;">Заклинаний пока нет. Тренируйся магией!</div>'
+      : game.spells.map(s => `
+        <div class="spell-item">
+          <div class="spell-name">${s.name} <small style="color:var(--text-dim);">(${s.type})</small></div>
+          <div class="spell-desc">${s.desc}</div>
+        </div>
+      `).join('')}
+  `;
+  document.getElementById('modal').classList.add('active');
+}
+
+function showLog() {
+  const body = document.getElementById('modal-body');
+  body.innerHTML = `
+    <h3 style="font-family:'Cinzel';color:var(--flame-bright);margin-bottom:15px;">📜 Хроника жизни</h3>
+    <div class="log" style="max-height:60vh;">
+      ${game.log.length
+        ? game.log.map(e => `<div class="log-entry">${e}</div>`).join('')
+        : '<div style="color:var(--text-dim);font-style:italic;">Хроника пока пуста</div>'}
+    </div>
+  `;
+  document.getElementById('modal').classList.add('active');
+}
+
+function showLifetimeStats() {
+  const stats = getLifetimeStats();
+  const body = document.getElementById('modal-body');
+  body.innerHTML = `
+    <h3 style="font-family:'Cinzel';color:var(--flame-bright);margin-bottom:15px;">📊 Статистика жизней</h3>
+    ${stats.best ? `
+      <div class="stats-block">
+        <h4>🏆 Лучший результат:</h4>
+        <div class="info-row"><span class="label">Имя</span><span class="value">${stats.best.name}</span></div>
+        <div class="info-row"><span class="label">Очки</span><span class="value">${stats.best.score.toLocaleString()}</span></div>
+        <div class="info-row"><span class="label">Концовка</span><span class="value">${stats.best.ending}</span></div>
+      </div>
+    ` : ''}
+    <h4 style="color:var(--flame-bright);font-family:'Cinzel';margin-top:15px;">История (${stats.runs.length}):</h4>
+    ${stats.runs.length === 0
+      ? '<div style="color:var(--text-dim);font-style:italic;">Ни одной жизни ещё не прожито</div>'
+      : stats.runs.slice().reverse().map(r => `
+        <div class="stats-block" style="margin-bottom:8px;padding:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <strong style="color:var(--flame-bright);">${r.name}</strong>
+              <span style="color:var(--text-dim);font-size:0.85em;"> · ${r.age} лет · ${r.ending}</span>
+            </div>
+            <div style="color:var(--gold);font-weight:600;">${r.score.toLocaleString()}</div>
+          </div>
+          <div style="font-size:0.8em;color:var(--text-dim);">${r.date} · 🏆 ${r.achievements}</div>
+        </div>
+      `).join('')}
+  `;
+  document.getElementById('modal').classList.add('active');
+}
+
+function showWorldInfo() {
+  const body = document.getElementById('modal-body');
+  body.innerHTML = `
+    <h3 style="font-family:'Cinzel';color:var(--flame-bright);margin-bottom:15px;letter-spacing:0.15em;">📖 МИР ВЕЛМОРЫ</h3>
+    <p style="color:var(--text-dim);font-style:italic;margin-bottom:15px;">
+      Велмора — древнее королевство магии и гильдий. Год делится на 4 сезона. Существуют болезни и эпидемии. Маги обучаются в Академии и сражаются на Арене.
+    </p>
+    <h4 style="color:var(--flame-bright);font-family:'Cinzel';">🌍 Сезоны:</h4>
+    <ul style="color:var(--text-dim);padding-left:20px;margin-bottom:15px;">
+      ${SEASONS.map(s => `<li>${s.icon} <strong style="color:var(--text);">${s.name}</strong> — ${s.desc}</li>`).join('')}
+    </ul>
+    <h4 style="color:var(--flame-bright);font-family:'Cinzel';">🤒 Болезни:</h4>
+    <ul style="color:var(--text-dim);padding-left:20px;margin-bottom:15px;">
+      ${DISEASES.map(d => `<li>${d.icon} <strong style="color:var(--text);">${d.name}</strong> — ${d.desc}</li>`).join('')}
+    </ul>
+    <h4 style="color:var(--flame-bright);font-family:'Cinzel';">🏛️ Светлые гильдии:</h4>
+    <ul style="color:var(--text-dim);padding-left:20px;margin-bottom:15px;">
+      ${LIGHT_GUILDS.map(g => `<li><strong style="color:var(--text);">${g}</strong></li>`).join('')}
+    </ul>
+    <h4 style="color:var(--flame-bright);font-family:'Cinzel';">💀 Тёмные гильдии:</h4>
+    <ul style="color:var(--text-dim);padding-left:20px;margin-bottom:15px;">
+      ${DARK_GUILDS.map(g => `<li>${g}</li>`).join('')}
+    </ul>
+    <h4 style="color:var(--flame-bright);font-family:'Cinzel';">🌟 Легенды Велморы:</h4>
+    <div style="color:var(--text-dim);">
+      ${Object.values(CANON_CHARS).map(c => `
+        <div style="padding:6px 0;border-bottom:1px dashed rgba(255,107,26,0.15);">
+          <strong style="color:var(--text);">${c.name}</strong>
+          <span style="font-size:0.85em;"> (${c.guild})</span>
+          <div style="font-size:0.85em;font-style:italic;">${c.traits}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  document.getElementById('modal').classList.add('active');
+}
+
+function closeModal() { document.getElementById('modal').classList.remove('active'); }
+
+/* ==========================================================
+   КОНЦОВКА
+   ========================================================== */
+
+function determineEnding() {
+  const p = game.pathChoices;
+  const tags = [];
+  let title;
+
+  if (game.flags.defeated_morgan) { title = 'Спаситель Велморы'; tags.push('🌍 Победил Моргана'); }
+  else if (game.flags.served_morgan || (game.isDarkGuild && p.villain >= 5)) { title = 'Тёмный Лорд'; tags.push('💀 Путь зла'); }
+  else if (game.isGuildMaster && game.reputation >= 400) { title = 'Великий Мастер'; tags.push('👑 Глава гильдии'); }
+  else if (game.sClass && p.hero >= 6) { title = 'Легендарный Маг'; tags.push('⭐ Маг S-класса'); tags.push('🦸 Герой'); }
+  else if (p.hero >= 4) { title = 'Защитник Велморы'; tags.push('🦸 Герой'); }
+  else if (p.villain >= 3) { title = 'Преступник'; tags.push('💀 Тёмный путь'); }
+  else if (game.children.length >= 2 && game.isMarried) { title = 'Семьянин'; tags.push('👪 Любимая семья'); }
+  else if (game.money >= 1000000) { title = 'Магнат Велморы'; tags.push('💰 Богатство'); }
+  else if (game.mind >= 90) { title = 'Учёный'; tags.push('📚 Мудрость'); }
+  else if (game.visitedCities.length >= CITIES.length) { title = 'Великий Путешественник'; tags.push('🗺️ Объездил всю Велмору'); }
+  else if (p.ordinary >= 2 || (!game.inGuild && p.hero < 2 && p.villain < 2)) { title = 'Обыватель'; tags.push('🏠 Простая жизнь'); }
+  else if (game.age > 85) { title = 'Долгожитель Велморы'; tags.push('⏳ Долгая жизнь'); }
+  else if (game.health <= 0) { title = 'Преждевременный конец'; tags.push('☠️ Ушёл рано'); }
+  else { title = 'Конец пути'; }
+
+  if (game.spouseIsCanon) tags.push('💞 Любовь Легенды');
+  if (game.canonFriends.rayden || game.canonFriends.selena || game.canonFriends.caleb) tags.push('🔥 Друг Пылающей Звезды');
+  if (game.spells.length >= 5) tags.push('📜 Мастер заклинаний');
+  if ((game.arenaTier || 0) >= 5) tags.push('🏟️ Чемпион Арены');
+
+  return { title, tags };
+}
+
+function endGame() {
+  checkAchievements();
+  if (game.crimes === 0 && game.happiness >= 80) unlockAchievement('pure_heart');
+
+  document.getElementById('screen-game').classList.remove('active');
+  document.getElementById('screen-end').classList.add('active');
+  document.getElementById('top-bar').style.display = 'none';
+
+  const score = Math.floor(
+    game.health + game.mind + game.happiness + game.relations +
+    game.magic + game.control + (game.reputation||0) +
+    Math.floor((game.money||0)/1000) +
+    game.age * 2 +
+    game.achievements.length * 50 +
+    game.spells.length * 20 +
+    game.visitedCities.length * 15 +
+    (game.arenaTier || 0) * 25
+  );
+
+  document.getElementById('final-score').textContent = score.toLocaleString();
+
+  const ending = determineEnding();
+  document.getElementById('ending-title').textContent = ending.title;
+  document.getElementById('ending-badges').innerHTML = ending.tags.map(t => `<span class="ending-badge">${t}</span>`).join('');
+
+  let text;
+  if (game.age > 85) text = `${game.name} дожил${game.gender === 'Ж' ? 'а' : ''} до глубокой старости.`;
+  else if (game.health <= 0) text = `${game.name} не дожил${game.gender === 'Ж' ? 'а' : ''} до старости. Здоровье подвело в ${game.age} лет.`;
+  else text = `${game.name} прожил${game.gender === 'Ж' ? 'а' : ''} ${game.age} лет.`;
+  document.getElementById('ending-text').textContent = text;
+
+  saveLifetimeStat(score, ending.title);
+
+  const summary = document.getElementById('life-summary');
+  summary.innerHTML = `
+    <h4>Финал</h4>
+    <div class="info-row"><span class="label">Здоровье</span><span class="value">${game.health}</span></div>
+    <div class="info-row"><span class="label">Ум</span><span class="value">${game.mind}</span></div>
+    <div class="info-row"><span class="label">Счастье</span><span class="value">${game.happiness}</span></div>
+    <div class="info-row"><span class="label">Отношения</span><span class="value">${game.relations}</span></div>
+    <div class="info-row"><span class="label">Магия</span><span class="value">${game.magic}</span></div>
+    <div class="info-row"><span class="label">Контроль</span><span class="value">${game.control}</span></div>
+    <div class="info-row"><span class="label">Деньги</span><span class="value">${(game.money||0).toLocaleString()} К</span></div>
+    <div class="info-row"><span class="label">Репутация</span><span class="value">${game.reputation||0}</span></div>
+    ${game.inGuild ? `<div class="info-row"><span class="label">Гильдия</span><span class="value">${game.inGuild}${game.sClass?' (S)':''}${game.isGuildMaster?' (Мастер)':''}</span></div>` : ''}
+    ${game.isMarried ? `<div class="info-row"><span class="label">Супруг</span><span class="value">${game.spouseName}${game.spouseIsCanon?' ⭐':''}</span></div>` : ''}
+    ${game.children.length ? `<div class="info-row"><span class="label">Дети</span><span class="value">${game.children.join(', ')}</span></div>` : ''}
+    <div class="info-row"><span class="label">Городов посещено</span><span class="value">${game.visitedCities.join(', ')}</span></div>
+    ${game.spells.length ? `<div class="info-row"><span class="label">Заклинаний</span><span class="value">${game.spells.length}</span></div>` : ''}
+    ${(game.arenaTier||0) > 0 ? `<div class="info-row"><span class="label">Арена</span><span class="value">Ярус ${game.arenaTier}/${ARENA_TIERS.length}</span></div>` : ''}
+
+    <h4>Достижения (${game.achievements.length}/${Object.keys(ACHIEVEMENTS).length})</h4>
+    <div class="achievements-grid">
+      ${game.achievements.map(id => {
+        const a = ACHIEVEMENTS[id];
+        return `<div class="achievement-badge"><span class="ach-icon">${a.icon}</span><span class="ach-name">${a.name}</span></div>`;
+      }).join('')}
+    </div>
+
+    <h4>Хроника жизни</h4>
+    <div class="log">
+      ${game.log.map(e => `<div class="log-entry">${e}</div>`).join('')}
+    </div>
+  `;
+
+  localStorage.removeItem(SAVE_KEY);
+}
+
+function newLife() { location.reload(); }
+
+/* ==========================================================
+   СОХРАНЕНИЯ
+   ========================================================== */
+
+function autoSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(game)); } catch (e) {} }
+
+function saveGame() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(game)); toast('💾 Игра сохранена'); }
+  catch (e) { toast('Не удалось сохранить', 'danger'); }
+}
+
+function loadGame() {
+  try {
+    const data = localStorage.getItem(SAVE_KEY);
+    if (!data) { toast('Нет сохранения'); return; }
+    game = JSON.parse(data);
+    if (!game.flags) game.flags = {};
+    if (!game.children) game.children = [];
+    if (!game.parents) game.parents = { mother:'жива', father:'жив' };
+    if (game.crimes === undefined) game.crimes = 0;
+    if (game.yearsWithoutRelationship === undefined) game.yearsWithoutRelationship = 0;
+    if (!game.npcs) game.npcs = {};
+    if (!game.canonFriends) game.canonFriends = {};
+    if (!game.visitedCities) game.visitedCities = [game.city];
+    if (!game.spells) game.spells = [];
+    if (!game.appearance) game.appearance = { hair:0, eyes:0, avatar:0 };
+    if (!game.pathChoices) game.pathChoices = { hero:0, villain:0, ordinary:0 };
+    if (game.season === undefined) game.season = 0;
+    if (game.disease === undefined) game.disease = null;
+    if (game.arenaTier === undefined) game.arenaTier = 0;
+    if (game.spouseIsCanon === undefined) game.spouseIsCanon = false;
+    if (game.canonLoverId === undefined) game.canonLoverId = null;
+
+    document.getElementById('screen-start').classList.remove('active');
+    document.getElementById('screen-game').classList.add('active');
+    document.getElementById('top-bar').style.display = 'none';
+    renderStats();
+    addFeed('load', '📂 Сохранение загружено. Продолжаем жить...', {cls:'gold'});
+    toast('📂 Сохранение загружено');
+  } catch (e) {
+    toast('Ошибка загрузки', 'danger');
+  }
+}
+
+function hasSave() { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } }
+
+function getLifetimeStats() {
+  try {
+    const data = localStorage.getItem(STATS_KEY);
+    return data ? JSON.parse(data) : { runs: [], best: null };
+  } catch (e) { return { runs: [], best: null }; }
+}
+
+function saveLifetimeStat(score, ending) {
+  try {
+    const stats = getLifetimeStats();
+    stats.runs.push({
+      name: game.name, age: game.age, score, ending,
+      achievements: game.achievements.length,
+      date: new Date().toISOString().slice(0, 10)
+    });
+    if (!stats.best || score > stats.best.score) {
+      stats.best = { name: game.name, score, ending };
+    }
+    if (stats.runs.length > 20) stats.runs = stats.runs.slice(-20);
+    localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+  } catch (e) {}
+}
+
+function hasLifetimeStats() { return getLifetimeStats().runs.length > 0; }
+
+function confirmRestart() {
+  if (confirm('Точно начать новую жизнь? Прогресс будет потерян.')) {
+    localStorage.removeItem(SAVE_KEY);
+    location.reload();
+  }
+}
+
+rerollCharacter();
+if (hasSave()) document.getElementById('load-row').style.display = 'flex';
+if (hasLifetimeStats()) document.getElementById('stats-row').style.display = 'flex';
+</script>
+
+</body>
+</html>
